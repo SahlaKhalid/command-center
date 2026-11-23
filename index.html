@@ -369,6 +369,7 @@ body.gridbg .main{background-image:linear-gradient(var(--gridc) 1px,transparent 
 /* ===== palettes (switch in Settings) ===== */
 html[data-palette="plm"]{--bg: #FDFCFA; --panel: #FDFCFA; --card: #FDFCFA; --line: color-mix(in srgb, #2A2827 16%, transparent); --line2: color-mix(in srgb, #2A2827 8%, #FDFCFA); --gridc: color-mix(in srgb, #2A2827 5%, transparent); --ink: #2A2827; --ink2: #2A2827; --muted: color-mix(in srgb, #2A2827 62%, transparent); --side: #262524; --side-ink: #FDFCFA; --side-muted: color-mix(in srgb, #FDFCFA 62%, transparent); --side-line: color-mix(in srgb, #FDFCFA 18%, transparent); --active: #FDDAE0; --active-ink: #2A2827; --pink: #FDDAE0; --pink-d: #FDDAE0; --on1: #2A2827; --sage: #D3ECF0; --sage-d: #D3ECF0; --on2: #2A2827; --tan: #D2E1B7; --tan-d: #D2E1B7; --on3: #2A2827; --olive: #FEF4B3; --olive-d: #FEF4B3; --on4: #2A2827; --badge: #FDDAE0; --badge-ink: #2A2827; --blueish: #D3ECF0; --green: #262524; --green-ink: #FDFCFA; --red: #393736;}
 html[data-palette="matcha"]{--bg: #FDFCFA; --panel: #FDFCFA; --card: #FDFCFA; --line: color-mix(in srgb, #03261F 16%, transparent); --line2: color-mix(in srgb, #03261F 8%, #FDFCFA); --gridc: color-mix(in srgb, #03261F 5%, transparent); --ink: #03261F; --ink2: #03261F; --muted: color-mix(in srgb, #03261F 62%, transparent); --side: #03261F; --side-ink: #FDFCFA; --side-muted: color-mix(in srgb, #FDFCFA 62%, transparent); --side-line: color-mix(in srgb, #FDFCFA 18%, transparent); --active: #89C9C9; --active-ink: #03261F; --pink: #89C9C9; --pink-d: #89C9C9; --on1: #03261F; --sage: #DBFC93; --sage-d: #DBFC93; --on2: #03261F; --tan: #03261F; --tan-d: #03261F; --on3: #FDFCFA; --olive: #89C9C9; --olive-d: #89C9C9; --on4: #03261F; --badge: #89C9C9; --badge-ink: #03261F; --blueish: #89C9C9; --green: #03261F; --green-ink: #FDFCFA; --red: #03261F;}
+.ph.phi{background-size:cover;background-position:center;background-color:var(--pink)}
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -506,7 +507,7 @@ async function loadAll(){
     const f=String(r["Format"]||"");
     return {id:"P"+r._row,_row:r._row,title:String(r["Title"]||"Untitled post"),format:/carousel|document|pdf/i.test(f)?"Carousel":/video/i.test(f)?"Video":/image|photo/i.test(f)?"Image":(f||"Text"),
       series:String(r["Series"]||""),date:toDate(r["Posted on"]),impressions:num(r["Impressions"]),reactions:num(r["Reactions"]),comments:num(r["Comments"]),
-      reposts:num(r["Reposts"]),saves:num(r["Saves"]),sends:num(r["Sends"]),url:String(r["Post URL"]||""),ph:i%5};
+      reposts:num(r["Reposts"]),saves:num(r["Saves"]),sends:num(r["Sends"]),url:String(r["Post URL"]||""),ph:i};
   }).filter(p=>p.date);
   DATA.synced=fmtStamp(lastSync);
 
@@ -630,7 +631,7 @@ const er=p=>(p.reactions+p.comments+p.reposts+p.saves+p.sends)/p.impressions;
 const pct=x=>(x*100).toFixed(1)+"%";
 const initials=n=>n.split(/[\s(]+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase();
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2200)}
-const ph=(i,label)=>`<div class="ph ph${i%5}">${label?`<span class="phl">${esc(label)}</span>`:""}</div>`;
+const ph=(i,label)=>`<div class="ph phi" style="background-image:url(img/ph${Math.abs(i|0)%6}.jpg)">${label?`<span class="phl">${esc(label)}</span>`:""}</div>`;
 const domain=u=>{try{return new URL(u).hostname.replace("www.","")}catch(e){return u}};
 const STAGE_C={Idea:["#E4E0D6","#8C877B"],Researching:["#ECE1CF","#B89A6E"],Drafted:["#F4D0D6","#C9687E"],Designed:["#E0E6BF","#8FA055"],Scheduled:["#DCE6F0","#5D86AE"],Posted:["#D2DEC8","#4F6B3B"]};
 const SER_C={"S1 Playbook":"#C9687E","S2 Frameworks":"#B89A6E","S3 Lab":"#8FA055","S4 Observatory":"#5D86AE"};
@@ -892,8 +893,8 @@ PAGES.saved=()=>{
   <div class="card-h" style="justify-content:flex-start"><h3 class="h2">Not sorted yet</h3><span class="count" title="Saved posts waiting to be sorted into a folder">${uns.length}</span></div>
   ${uns.length?`<div class="pgrid">${uns.map(savedCard).join("")}</div>`:`<div class="empty-state">All sorted. New saves will show up here first.</div>`}
   <div class="card-h mt2"><h3 class="h2">Folders</h3></div>
-  <div class="folders">${ST.folders.map(f=>{const it=ST.saved.filter(s=>s.cat===f);const ids=it.slice(0,3).map(s=>+s.id.replace(/\D/g,""));while(ids.length<3)ids.push(ids.length+f.length);
-    return `<button class="folder" data-folder="${esc(f)}"><div class="mosaic">${ids.map(i=>`<div>${ph(i)}</div>`).join("")}</div><b>${esc(f)}</b><div class="lbl">${it.length} post${it.length===1?"":"s"}</div></button>`}).join("")}
+  <div class="folders">${ST.folders.map((f,fi)=>{const it=ST.saved.filter(s=>s.cat===f);const ids=it.slice(0,3).map(s=>s.img?{img:s.img}:+s.id.replace(/\D/g,""));while(ids.length<3)ids.push(fi*4+ids.length+1);
+    return `<button class="folder" data-folder="${esc(f)}"><div class="mosaic">${ids.map(i=>`<div>${i&&i.img?`<img src="${esc(i.img)}" alt="" style="width:100%;height:100%;object-fit:cover">`:ph(i)}</div>`).join("")}</div><b>${esc(f)}</b><div class="lbl">${it.length} post${it.length===1?"":"s"}</div></button>`}).join("")}
    <button class="folder new" id="newFolder"><div>${ICON.plus}<div>New folder</div></div></button></div>`;
 };
 PAGES.saved.bind=()=>{
@@ -1057,7 +1058,7 @@ PAGES.settings=()=>{
     <div class="set-row"><span class="grow">Your data</span><a class="btn sm" href="${esc(ST.sheetLink)}" target="_blank" rel="noopener">${ICON.ext}Open LinkedIn Post Tracker</a></div>
     <div class="set-row"><span class="grow">Posting goal</span><span class="lbl">${DATA.postingGoalPerWeek} posts a week (from your sheet)</span></div></div>
    <div class="card"><div class="card-h"><h3 class="h2">Trend scan prompt</h3><button class="btn primary sm" id="copyP">Copy</button></div>
-    <p class="lbl" style="margin-top:0">Runs on its own every Monday and Thursday at 1:34pm IST while you're on a paid Claude plan. On the free plan, paste this into a Claude chat (with Google Sheets connected) on those days instead.</p>
+    <p class="lbl" style="margin-top:0">Runs on its own every Monday and Thursday at 10:30am IST while you're on a paid Claude plan. On the free plan, paste this into a Claude chat (with Google Sheets connected) on those days instead.</p>
     <div class="prompt">${esc(WEEKLY_PROMPT)}</div></div>
    ${listBlock("Saved post folders",ST.folders,"folders","New folder name")}
    ${listBlock("Content bank sections",ST.bankSections,"bankSections","New section name")}
