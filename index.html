@@ -1073,7 +1073,7 @@ PAGES.trending=()=>{
    <h3 class="h2" style="font-family:var(--sans);font-weight:600;font-size:16px">${esc(t.name)}</h3><p class="ex" style="margin:0;color:var(--ink2);font-size:13px">${esc(t.what)}</p>
    ${t.tag?`<div class="lbl">↗ ${esc(t.tag)}</div>`:""}<div class="fit">✦ <b>Your fit:</b> ${esc(t.fit)}</div>${t.hook?`<div class="hook">"${esc(t.hook)}"</div>`:""}
    <div style="display:flex;justify-content:flex-end"><button class="btn sm" data-send="topic:${i}">${ICON.bulb}Send to content bank</button></div></div>`).join("")}</div>${T.topics.length?"":`<div class="empty-state">Topics appear after the first weekly refresh.</div>`}
-  <div class="card mt2"><div class="card-h"><div><h3 class="h2">From people you follow</h3><div class="lbl">${DATA.people.length} people, collected every Monday through Apify (never your account). Open a post and it leaves the list.</div></div><a class="btn sm" href="#settings">Edit list</a></div>
+  <div class="card mt2"><div class="card-h"><div><h3 class="h2">From people you follow</h3><div class="lbl">${DATA.people.length} people you follow. Nothing collects their posts automatically any more: tap the bell on their LinkedIn profile to get notified. Older posts below stay until you open them.</div></div><a class="btn sm" href="#settings">Edit list</a></div>
    ${f.length?f.map(d=>`<div class="daylabel">${d.label}</div>${d.rows.map(r=>`<div class="feed-row"><div class="thumb">${ph(r.ph)}</div><div class="tx"><div style="display:flex;gap:8px;align-items:center"><b>${esc(r.name)}</b><span class="${r.plat==="LinkedIn"?"lin":"ig"}">${r.plat==="LinkedIn"?"in":"IG"}</span></div><p>${esc(r.text||"New post")}</p></div><span class="when">${r.ago}</span><a class="btn sm" href="#" data-open="${r.id}">${ICON.ext}Open</a></div>`).join("")}`).join(""):`<div class="empty-state">You've opened everything. Tomorrow's group gets checked in the morning.</div>`}
   </div>`;
 };
@@ -1107,7 +1107,7 @@ PAGES.settings=()=>{
     <p class="lbl" style="margin-top:0">Your sheet is the main copy. This downloads your dashboard settings and edits as a file too.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="bk">${ICON.dl}Download backup</button></div></div>
   </div>
-  <div class="card mt"><div class="card-h"><div><h3 class="h2">People you follow</h3><div class="lbl">Everyone marked "Track in dashboard = Yes" in your Engagement tab. Their new posts are collected every Monday through Apify, never through your account.</div></div><span class="count">${DATA.people.length}</span></div>
+  <div class="card mt"><div class="card-h"><div><h3 class="h2">People you follow</h3><div class="lbl">Everyone marked "Track in dashboard = Yes" in your Engagement tab. To see their new posts, follow them and tap the bell on their LinkedIn profile.</div></div><span class="count">${DATA.people.length}</span></div>
    <div style="display:flex;flex-wrap:wrap;gap:6px">${DATA.people.map(n=>`<span class="tag2">${esc(n)}</span>`).join("")}</div></div>`;
 };
 PAGES.settings.bind=()=>{
@@ -1167,10 +1167,10 @@ PAGES.week=()=>{
    <div class="card"><div class="card-h"><h3 class="h2">Your part, day by day</h3></div>
     ${daily.length?`<div class="lbl" style="margin-bottom:6px">Every day: ${daily.map(esc).join(" ")}</div>`:""}
     ${yours.map(x=>`<div class="set-row" style="align-items:flex-start${x.i===today?";background:var(--line2);margin:0 -10px;padding-left:10px;padding-right:10px;border-radius:10px":""}"><b style="width:48px;flex:none">${x.d}${x.i===today?"<div class='lbl'>today</div>":""}</b><span class="grow">${x.list.length?x.list.map(esc).join("<br>"):`<span class="lbl">Nothing needed</span>`}</span></div>`).join("")}
-    <div class="lbl" style="margin-top:12px">Apify credit</div>
+    ${ap?`<div class="lbl" style="margin-top:12px">Apify credit</div>`:""}
     ${ap?`<div style="height:8px;border-radius:8px;background:var(--line2);margin:6px 0;overflow:hidden"><div style="height:100%;width:${apPct.toFixed(0)}%;background:${ap.limit-ap.used<1.5?"#C9687E":"var(--ink)"}"></div></div>
      <div class="lbl">$${ap.used.toFixed(2)} of $${ap.limit} used, resets ${ap.resets?fd(ap.resets):"monthly"}. Instagram pauses below $1.50 left, LinkedIn research below $0.75.</div>`
-     :`<div class="lbl">Shows after the extension's next Apify run.</div>`}</div>
+     :""}</div>
   </div>
   ${statsDropCard()}
   <div class="card mt"><div class="card-h"><div><h3 class="h2">What runs on its own</h3><div class="lbl">India time. Hover a status to see what happened. Edit the list in the Schedule tab.</div></div></div>
