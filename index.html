@@ -561,6 +561,7 @@ async function loadAll(){
 
   // People you follow (Engagement tab, Track in dashboard = Yes)
   DATA.people=eng.filter(r=>yes(r["Track in dashboard"])&&String(r["Name"]).trim()).map(r=>String(r["Name"]).trim());
+  DATA.peopleRows=eng.filter(r=>yes(r["Track in dashboard"])&&String(r["Name"]).trim()).map(r=>({name:String(r["Name"]).trim(),url:String(r["LinkedIn profile"]||"").trim(),who:String(r["Who they are"]||""),topics:String(r["Topics they post about"]||"")}));
   DATA.feed=pf.filter(r=>r["Post URL"]).map((r,i)=>({id:"f"+r._row,_row:r._row,name:String(r["Name"]),group:String(r["Weekday group"]||""),url:String(r["Post URL"]),
     text:String(r["First lines"]||""),posted:toDate(r["Posted"]),opened:yes(r["Opened"]),ph:i}));
 
@@ -1172,6 +1173,7 @@ PAGES.week=()=>{
      <div class="lbl">$${ap.used.toFixed(2)} of $${ap.limit} used, resets ${ap.resets?fd(ap.resets):"monthly"}. Instagram pauses below $1.50 left, LinkedIn research below $0.75.</div>`
      :""}</div>
   </div>
+  ${engageCard()}
   ${statsDropCard()}
   <div class="card mt"><div class="card-h"><div><h3 class="h2">What runs on its own</h3><div class="lbl">India time. Hover a status to see what happened. Edit the list in the Schedule tab.</div></div></div>
    <div style="overflow-x:auto"><table class="tbl" style="width:100%;border-collapse:collapse;font-size:13px">
@@ -1185,10 +1187,30 @@ PAGES.week=()=>{
    ${DATA.schedule.length?"":`<div class="empty-state">The Schedule tab in your sheet is empty.</div>`}</div>`;
 };
 PAGES.week.bind=()=>{
-  bindStatsDrop();
+  bindStatsDrop();bindEngage();
   document.querySelectorAll("[data-wk]").forEach(c=>c.onchange=()=>{const it=DATA.week.items.find(x=>x._row===+c.dataset.wk);if(!it)return;it.done=c.checked;route();
     write(setMany([[`'This week'!E${it._row}`,c.checked?"TRUE":"FALSE"]]),c.checked?"Ticked off":"Unticked")});
 };
+
+/* ===================== ENGAGE TODAY =====================
+   Your people split into 5 groups, one per weekday. You open each profile yourself; nothing reads LinkedIn for you. */
+function engageCard(){
+  const rows=DATA.peopleRows||[],g=[[],[],[],[],[]];rows.forEach((p,i)=>g[i%5].push(p));
+  const dn=["Monday","Tuesday","Wednesday","Thursday","Friday"],d=(TODAY.getDay()+6)%7,key="scc-engaged-"+isoD(TODAY);
+  let done=[];try{done=JSON.parse(localStorage.getItem(key)||"[]")}catch(e){}
+  if(d>4)return `<div class="card mt"><div class="card-h"><div><h3 class="h2">Engage today</h3><div class="lbl">Weekend, no list. Monday's group: ${g[0].map(p=>esc(p.name)).join(", ")||"nobody yet"}.</div></div></div></div>`;
+  const list=g[d],left=list.filter(p=>!done.includes(p.name)).length;
+  return `<div class="card mt"><div class="card-h"><div><h3 class="h2">Engage today · ${dn[d]} group</h3><div class="lbl">Open each profile, read their latest posts, leave a thoughtful comment if one fits. 15 to 20 minutes. Tomorrow shows the next group.</div></div><span class="count">${left}</span></div>
+   ${list.length?list.map(p=>`<div class="set-row"><input type="checkbox" data-eng="${esc(p.name)}" ${done.includes(p.name)?"checked":""} style="width:18px;height:18px;accent-color:var(--ink)">
+     <span class="grow" style="${done.includes(p.name)?"text-decoration:line-through;color:var(--muted)":""}"><b>${esc(p.name)}</b>${p.who?`<div class="lbl">${esc(p.who)}</div>`:""}</span>
+     ${p.url?`<a class="btn sm" href="${esc(p.url.replace(/\/$/,""))}/recent-activity/all/" target="_blank" rel="noopener">${ICON.ext}Their posts</a>`:`<span class="lbl">No profile link</span>`}</div>`).join("")
+    :`<div class="empty-state" style="padding:16px">Mark people "Track in dashboard = Yes" in your Engagement tab.</div>`}</div>`;
+}
+function bindEngage(){
+  const key="scc-engaged-"+isoD(TODAY);
+  document.querySelectorAll("[data-eng]").forEach(c=>c.onchange=()=>{let done=[];try{done=JSON.parse(localStorage.getItem(key)||"[]")}catch(e){}
+    done=c.checked?[...new Set([...done,c.dataset.eng])]:done.filter(x=>x!==c.dataset.eng);try{localStorage.setItem(key,JSON.stringify(done))}catch(e){}route()});
+}
 
 /* ===================== LINKEDIN STATS DROP =====================
    Download your stats from LinkedIn (any export) and drop the file here, or paste anything you copied.
