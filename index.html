@@ -906,9 +906,16 @@ PAGES.saved=()=>{
     ${items.length?`<div class="pgrid">${items.map(savedCard).join("")}</div>`:`<div class="empty-state">Nothing in this folder yet. Pick "${esc(f)}" on any saved post to move it here.</div>`}`;
   }
   const uns=ST.saved.filter(s=>!s.cat);
-  return `<div class="head"><div><h1 class="h1">Saved posts</h1><p class="sub">Everything you save on LinkedIn lands here. Sort it into folders and note why you saved it.</p></div>
-   <div class="acts"><span class="pill"><span class="live"></span>Extension synced ${ST.synced}</span><button class="btn primary" id="syncSaved">${ICON.refresh}Refresh</button></div></div>
-  <div class="card-h" style="justify-content:flex-start"><h3 class="h2">Not sorted yet</h3><span class="count" title="Saved posts waiting to be sorted into a folder">${uns.length}</span></div>
+  return `<div class="head"><div><h1 class="h1">Saved posts</h1><p class="sub">Paste a post's link to file it here. Nothing reads LinkedIn for you, so your account stays safe.</p></div>
+   <div class="acts"><button class="btn primary" id="syncSaved">${ICON.refresh}Refresh</button></div></div>
+  <div class="card"><div class="card-h"><div><h3 class="h2">Add a post</h3><div class="lbl">On LinkedIn: ••• on the post → Copy link to post. Paste it here and pick a folder.</div></div></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <input class="input" id="qaUrl" placeholder="Paste the post link" style="flex:2;min-width:220px">
+    <select class="sel" id="qaFolder"><option value="">Not sorted</option>${ST.folders.map(f=>`<option>${esc(f)}</option>`).join("")}</select>
+    <input class="input" id="qaNote" placeholder="Why I saved it (optional)" style="flex:2;min-width:200px">
+    <button class="btn primary" id="qaAdd">${ICON.plus}Add</button></div>
+   <textarea class="input" id="qaText" placeholder="Optional: paste the first lines of the post, so you can recognise it here" style="width:100%;height:46px;margin-top:8px;resize:vertical"></textarea></div>
+  <div class="card-h" style="justify-content:flex-start;margin-top:24px"><h3 class="h2">Not sorted yet</h3><span class="count" title="Saved posts waiting to be sorted into a folder">${uns.length}</span></div>
   ${uns.length?`<div class="pgrid">${uns.map(savedCard).join("")}</div>`:`<div class="empty-state">All sorted. New saves will show up here first.</div>`}
   <div class="card-h mt2"><h3 class="h2">Folders</h3></div>
   <div class="folders">${ST.folders.map((f,fi)=>{const it=ST.saved.filter(s=>s.cat===f);const ids=it.slice(0,3).map(s=>s.img?{img:s.img}:+s.id.replace(/\D/g,""));while(ids.length<3)ids.push(fi*4+ids.length+1);
@@ -925,6 +932,14 @@ PAGES.saved.bind=()=>{
     const ta=el.querySelector("textarea");ta.focus();ta.onblur=()=>{const v=ta.value.trim();if(v!==s.note){s.note=v;write(setMany([[`'Saved posts'!H${s._row}`,v]]),"Note saved")}route()};
   });
   const nf=$("#newFolder");if(nf)nf.onclick=()=>promptModal("New folder","Folder name","",v=>addFolder(v));
+  const qa=$("#qaAdd");if(qa)qa.onclick=()=>{
+    const url=$("#qaUrl").value.trim(),m=url.match(/linkedin\.com\/\S+/i);if(!m)return toast("Paste a LinkedIn post link first");
+    const id=(url.match(/(\d{15,})/)||[,""])[1];
+    if(ST.saved.some(x=>(id&&String(x.url).includes(id))||x.url===url))return toast("That post is already here");
+    const folder=$("#qaFolder").value,note=$("#qaNote").value.trim(),text=$("#qaText").value.trim().replace(/\s+/g," ").slice(0,280);
+    const row=[id,isoD(TODAY),"",url,text,"",folder,note,"",""];
+    write(addRow("Saved posts",row).then(r=>{ST.saved.unshift({id:"s"+(r||Date.now()),_row:r,author:"LinkedIn post",role:"",text,savedOn:isoD(TODAY),cat:folder,note,img:null,url,postedOn:postedFromId(url)});DATA.saved=ST.saved;route()}),folder?`Added to ${folder}`:"Added to Not sorted");
+  };
   document.querySelectorAll("[data-unsave]").forEach(b=>b.onclick=()=>{const s=ST.saved.find(x=>x.id===b.dataset.unsave);if(!s)return;
     window.open(s.url,"_blank","noopener");ST.saved=ST.saved.filter(x=>x!==s);DATA.saved=ST.saved;route();
     write(setMany([[`'Saved posts'!J${s._row}`,"Removed"]]),"Opened on LinkedIn: click Unsave there. Hidden here (undo: clear Status in the sheet).")});
@@ -1180,18 +1195,25 @@ PAGES.week.bind=()=>{
    It goes into the "Stats inbox" tab as plain text; Claude turns it into your Analytics on Monday and Thursday. */
 function statsDropCard(){
   const b=DATA.statsBox||[],waiting=b.filter(x=>!/added|done/i.test(x.status)),last=b.find(x=>/added|done/i.test(x.status));
-  return `<div class="card mt"><div class="card-h"><div><h3 class="h2">Your LinkedIn post stats</h3><div class="lbl">On LinkedIn: Analytics → Export (any date range). Drop the file here, or paste anything you copied. No sorting or columns needed.</div></div>
+  return `<div class="card mt"><div class="card-h"><div><h3 class="h2">Drop your LinkedIn files</h3><div class="lbl">Post stats: Analytics → Export. Saved posts catch-up: Settings → Data privacy → Get a copy of your data (the .zip LinkedIn emails you). Drop either here, or paste anything you copied. No sorting or columns needed.</div></div>
    <a class="btn sm" href="https://www.linkedin.com/analytics/creator/content/" target="_blank" rel="noopener">${ICON.ext}Open LinkedIn analytics</a></div>
    <div id="statsDrop" style="border:1.5px dashed var(--line);border-radius:14px;padding:22px;text-align:center;cursor:pointer">
-    <b>Drop the file here</b> <span class="lbl">or click to choose it (.xlsx, .csv)</span>
-    <input type="file" id="statsFile" accept=".xlsx,.xls,.csv,.txt" style="display:none" multiple></div>
+    <b>Drop the file here</b> <span class="lbl">or click to choose it (.xlsx, .csv, or LinkedIn's data archive .zip)</span>
+    <input type="file" id="statsFile" accept=".xlsx,.xls,.csv,.txt,.zip" style="display:none" multiple></div>
    <textarea id="statsPaste" class="input" placeholder="…or paste here, then press Send" style="width:100%;height:70px;margin-top:10px;resize:vertical"></textarea>
    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px;flex-wrap:wrap">
     <span class="lbl">${waiting.length?`${waiting.length} drop${waiting.length===1?"":"s"} waiting. Claude adds ${waiting.length===1?"it":"them"} to your dashboard on Monday or Thursday morning.`:last?`Last added to your dashboard ${fd(last.done||last.when)}.`:"Nothing dropped yet."}</span>
     <button class="btn primary" id="statsSend">Send</button></div></div>`;
 }
 async function sheetText(file){
-  if(/\.(csv|txt)$/i.test(file.name))return [{part:"csv",text:await file.text()}];
+  if(/\.(csv|txt)$/i.test(file.name))return [{part:file.name,text:await file.text()}];
+  if(/\.zip$/i.test(file.name)){ // LinkedIn's official data archive: keep only the saved-items and analytics files
+    if(!window.JSZip)await new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js";sc.onload=ok;sc.onerror=()=>no(new Error("Couldn't load the zip reader"));document.head.appendChild(sc)});
+    const z=await JSZip.loadAsync(file),out=[];
+    for(const n of Object.keys(z.files))if(/saved|analytic|share/i.test(n)&&/\.csv$/i.test(n))out.push({part:n,text:await z.files[n].async("string")});
+    if(!out.length)throw new Error("No saved items or stats inside that zip. Did you tick Saved items when you requested it?");
+    return out;
+  }
   if(!window.XLSX)await new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js";sc.onload=ok;sc.onerror=()=>no(new Error("Couldn't load the file reader"));document.head.appendChild(sc)});
   const wb=XLSX.read(await file.arrayBuffer());
   return wb.SheetNames.map(n=>({part:n,text:XLSX.utils.sheet_to_csv(wb.Sheets[n])})).filter(x=>x.text.replace(/[,\s]/g,"").length);
@@ -1265,7 +1287,7 @@ function fakeSync(btn,msg){const old=btn.innerHTML;btn.innerHTML=ICON.refresh.re
   setTimeout(()=>{btn.innerHTML=old;btn.disabled=false;toast(msg)},1200)}
 
 /* ===================== TOP BAR ===================== */
-function renderSync(){$("#synctext").textContent="LinkedIn synced "+ST.synced}
+function renderSync(){$("#synctext").textContent="Sheet updated "+ST.synced}
 $("#syncbtn").onclick=()=>refreshData();
 
 function notifications(){
