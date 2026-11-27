@@ -367,7 +367,7 @@ body.grain{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.
 body.gridbg .main{background-image:linear-gradient(var(--gridc) 1px,transparent 1px),linear-gradient(90deg,var(--gridc) 1px,transparent 1px);background-size:22px 22px}
 
 /* ===== palettes (switch in Settings) ===== */
-html[data-palette="plm"]{--bg: #FDFCFA; --panel: #FDFCFA; --card: #FDFCFA; --line: color-mix(in srgb, #2A2827 16%, transparent); --line2: color-mix(in srgb, #2A2827 8%, #FDFCFA); --gridc: color-mix(in srgb, #2A2827 5%, transparent); --ink: #2A2827; --ink2: #2A2827; --muted: color-mix(in srgb, #2A2827 62%, transparent); --side: #262524; --side-ink: #FDFCFA; --side-muted: color-mix(in srgb, #FDFCFA 62%, transparent); --side-line: color-mix(in srgb, #FDFCFA 18%, transparent); --active: #FDDAE0; --active-ink: #2A2827; --pink: #FDDAE0; --pink-d: #FDDAE0; --on1: #2A2827; --sage: #D3ECF0; --sage-d: #D3ECF0; --on2: #2A2827; --tan: #D2E1B7; --tan-d: #D2E1B7; --on3: #2A2827; --olive: #FEF4B3; --olive-d: #FEF4B3; --on4: #2A2827; --badge: #FDDAE0; --badge-ink: #2A2827; --blueish: #D3ECF0; --green: #262524; --green-ink: #FDFCFA; --red: #393736;}
+html[data-palette="postcard"]{--bg: #FDFCFA; --panel: #FDFCFA; --card: #FDFCFA; --line: color-mix(in srgb, #2A2827 16%, transparent); --line2: color-mix(in srgb, #2A2827 8%, #FDFCFA); --gridc: color-mix(in srgb, #2A2827 5%, transparent); --ink: #2A2827; --ink2: #2A2827; --muted: color-mix(in srgb, #2A2827 62%, transparent); --side: #262524; --side-ink: #FDFCFA; --side-muted: color-mix(in srgb, #FDFCFA 62%, transparent); --side-line: color-mix(in srgb, #FDFCFA 18%, transparent); --active: #FDDAE0; --active-ink: #2A2827; --pink: #FDDAE0; --pink-d: #FDDAE0; --on1: #2A2827; --sage: #D3ECF0; --sage-d: #D3ECF0; --on2: #2A2827; --tan: #D2E1B7; --tan-d: #D2E1B7; --on3: #2A2827; --olive: #FEF4B3; --olive-d: #FEF4B3; --on4: #2A2827; --badge: #FDDAE0; --badge-ink: #2A2827; --blueish: #D3ECF0; --green: #262524; --green-ink: #FDFCFA; --red: #393736;}
 html[data-palette="matcha"]{--bg: #FDFCFA; --panel: #FDFCFA; --card: #FDFCFA; --line: color-mix(in srgb, #03261F 16%, transparent); --line2: color-mix(in srgb, #03261F 8%, #FDFCFA); --gridc: color-mix(in srgb, #03261F 5%, transparent); --ink: #03261F; --ink2: #03261F; --muted: color-mix(in srgb, #03261F 62%, transparent); --side: #03261F; --side-ink: #FDFCFA; --side-muted: color-mix(in srgb, #FDFCFA 62%, transparent); --side-line: color-mix(in srgb, #FDFCFA 18%, transparent); --active: #89C9C9; --active-ink: #03261F; --pink: #89C9C9; --pink-d: #89C9C9; --on1: #03261F; --sage: #DBFC93; --sage-d: #DBFC93; --on2: #03261F; --tan: #03261F; --tan-d: #03261F; --on3: #FDFCFA; --olive: #89C9C9; --olive-d: #89C9C9; --on4: #03261F; --badge: #89C9C9; --badge-ink: #03261F; --blueish: #89C9C9; --green: #03261F; --green-ink: #FDFCFA; --red: #03261F;}
 .ph.phi{background-size:cover;background-position:center;background-color:var(--pink)}
 </style>
@@ -494,11 +494,12 @@ function secFromCode(c){c=String(c||"");const m=c.match(/S\d/i);if(!m)return SEC
 const codeFromSec=s=>{const m=String(s).match(/^S\d/i);return m?m[0].toUpperCase():s};
 function postedFromId(v){const m=String(v).match(/(\d{18,20})/);if(!m)return null;try{const d=new Date(Number(BigInt(m[1])>>22n));return d.getFullYear()>2010?d:null}catch(e){return null}}
 const WEEKDAYS=["Monday","Tuesday","Wednesday","Thursday","Friday"];
+function apifyParse(a){const m=a.detail.match(/([\d.]+)\s*\|\s*([\d.]+)\s*\|\s*(\d{4}-\d{2}-\d{2})/);return m?{used:+m[1],limit:+m[2],resets:toDate(m[3]),at:a.when}:null}
 function fmtStamp(d){return d?fd(d)+", "+d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):"not yet"}
 
-const TABS=["Analytics","Insights","Saved posts","Substack","Idea Bank","Post Pipeline","Engagement","People feed","Trending topics","Substack feeds"];
+const TABS=["Analytics","Insights","Saved posts","Substack","Idea Bank","Post Pipeline","Engagement","People feed","Trending topics","Substack feeds","Schedule","Activity","This week","Links","Folders"];
 async function loadAll(){
-  const v=await readTabs(TABS);const [an,ins,sv,sub,idb,pp,eng,pf,tt,sf]=v.map(rowsToObjs);
+  const v=await readTabs(TABS);const [an,ins,sv,sub,idb,pp,eng,pf,tt,sf,sch,act,wk2,lnk,fol]=v.map(rowsToObjs);
 
   // Analytics -> posts
   let lastSync=null;
@@ -529,11 +530,12 @@ async function loadAll(){
   if(reel)DATA.trend.topInstagram={views:det(reel)||"–",cap:String(reel["Text"]||"")};
 
   // Saved posts
-  DATA.saved=sv.filter(r=>r["Post URL"]||r["First lines"]).map(r=>({id:"s"+r._row,_row:r._row,author:String(r["Author"]||"LinkedIn post"),role:"",
+  DATA.saved=sv.filter(r=>(r["Post URL"]||r["First lines"])&&!/removed/i.test(String(r["Status"]||""))).map(r=>({id:"s"+r._row,_row:r._row,author:String(r["Author"]||"LinkedIn post"),role:"",
     text:String(r["First lines"]||""),savedOn:isoD(toDate(r["Saved on"]))||isoD(TODAY),cat:String(r["Folder"]||""),note:String(r["Note"]||""),
     img:String(r["Image URL"]||"")||null,url:String(r["Post URL"]||""),postedOn:postedFromId(String(r["Post URL"]||r["ID"]))}))
     .sort((a,b)=>b._row-a._row); // newest save first: the extension adds each new save at the bottom
 
+  const ANY_YEAR=/bitesize/i; // only posts from 2026 on, except BiteSize, which shows every year
   // Substack: Google reads each feed in the "Substack feeds" tab; the "Substack" tab remembers what you've read
   const readKeys=new Set(sub.filter(r=>/^read$/i.test(String(r["Status"]).trim())).map(r=>String(r["Post URL"]||r["Writer"]+"|"+r["Post title"])));
   const slugTitle=u=>{const m=String(u).match(/\/p\/([^/?#]+)/);return m?m[1].replace(/-[0-9a-f]{3}$/,"").replace(/-/g," ").replace(/^./,c=>c.toUpperCase()):""};
@@ -541,7 +543,7 @@ async function loadAll(){
     const feed=String(r["Feed URL"]||""),site=feed.replace(/\/feed\/?$/,"");
     const posts=[1,2,3,4,5].map(i=>{const url=String(r["URL "+i]||""),title=String(r["Title "+i]||"")||slugTitle(url);if(!title)return null;
       const key=url||(r["Writer"]+"|"+title);return {id:"b"+r._row+"-"+i,key,title,date:isoD(toDate(r["Date "+i]))||isoD(TODAY),ex:"",url:url||site,read:readKeys.has(key)}}).filter(Boolean)
-      .sort((a,b)=>b.date.localeCompare(a.date));
+      .filter(p=>ANY_YEAR.test(String(r["Writer"])+" "+feed)||p.date>="2026-01-01").sort((a,b)=>b.date.localeCompare(a.date));
     return {writer:String(r["Writer"]),by:domain(site),feed,_row:r._row,rows:[],posts};
   });
 
@@ -568,6 +570,17 @@ async function loadAll(){
   DATA.trend.topics=tt.filter(r=>r["Topic"]&&(!tw||+toDate(r["Week of"])===+tw)).map(r=>({_row:r._row,heat:String(r["Heat"]||"Steady"),name:String(r["Topic"]),
     what:String(r["What's happening"]||""),tag:String(r["Source"]||r["Hashtag"]||""),fit:String(r["Your fit"]||""),hook:String(r["Suggested hook"]||""),url:String(r["Example URL"]||"")}));
 
+  // This week page: schedule, activity log, checklist, links, shared folder list
+  DATA.schedule=sch.filter(r=>String(r["Job"]).trim()).sort((a,b)=>num(a["Order"])-num(b["Order"])).map(r=>({day:String(r["Day"]),time:String(r["Time (IST)"]),job:String(r["Job"]),key:String(r["Key"]).trim(),
+    by:String(r["Runs on"]),what:String(r["What it does"]),you:String(r["Your part"])}));
+  DATA.activity=act.map(r=>({when:toDate(r["When (IST)"]),key:String(r["Key"]).trim(),status:String(r["Status"]).trim(),detail:String(r["Detail"]||"")})).filter(a=>a.when&&a.key).sort((a,b)=>b.when-a.when);
+  let tw2=null;wk2.forEach(r=>{const d=toDate(r["Week of"]);if(d&&(!tw2||d>tw2))tw2=d});
+  DATA.week={of:tw2,items:wk2.filter(r=>String(r["Task"]).trim()&&tw2&&+toDate(r["Week of"])===+tw2).sort((a,b)=>num(a["Order"])-num(b["Order"]))
+    .map(r=>({_row:r._row,task:String(r["Task"]),link:String(r["Link"]||""),done:yes(r["Done"])}))};
+  DATA.links=lnk.filter(r=>String(r["Name"]).trim()&&String(r["URL"]).trim()).map(r=>({name:String(r["Name"]),url:String(r["URL"]),group:String(r["Group"]||"Other"),note:String(r["Note"]||"")}));
+  DATA.folderRows={};const fl=[];fol.forEach(r=>{const f=String(r["Folder"]).trim();if(f&&!/removed/i.test(r["Status"])&&!fl.includes(f)){fl.push(f);DATA.folderRows[f]=r._row}});
+  const ap=DATA.activity.find(a=>a.key==="apify-usage");DATA.apify=ap?apifyParse(ap):null;
+
   // hand over to the page state
   ST.saved=DATA.saved;ST.bank=DATA.bank;ST.pipeline=DATA.pipeline;
   ST.read=[];DATA.substack.forEach(w=>w.posts.forEach(p=>{if(p.read)ST.read.push(p.id)}));
@@ -575,6 +588,7 @@ async function loadAll(){
   ST.creators=DATA.trend.accounts.slice();
   ST.hashtags=DATA.trend.hashtags;ST.paused=DATA.trend.hashtags.filter(h=>h.paused).map(h=>h.tag);
   ST.opened=[];ST.synced=DATA.synced;
+  ST.folders=fl.slice(); // the one folder list, shared with the extension (Folders tab)
   DATA.saved.forEach(s=>{if(s.cat&&!ST.folders.includes(s.cat))ST.folders.push(s.cat)});
 }
 
@@ -605,18 +619,18 @@ End with a short summary (5 lines max): the 5 topic names with their heat, any c
 
 /* ===================== STATE (screen settings stay in this browser; your data lives in the sheet) ===================== */
 const KEY="scc-live-v1";
-const UI_KEYS=["range","calView","calMonth","openFolder","topSort","bdSort","folders","bankSections","palette","current"];
+const UI_KEYS=["range","calView","calMonth","openFolder","topSort","bdSort","bankSections","palette","current"];
 function freshState(){return {
   range:30, theme:"light", calView:"month", calMonth:[TODAY.getFullYear(),TODAY.getMonth()], openFolder:null, bannerOff:true,
   folders:DATA.savedFolders.slice(), saved:[], read:[], current:{}, bank:[], bankSections:SECTIONS_DEFAULT.slice(),
   pipeline:[], hashtags:[], paused:[], opened:[], synced:"not yet", topSort:"impressions", bdSort:"impressions",
-  writers:[], palette:"plm", sheetLink:"https://docs.google.com/spreadsheets/d/"+CONFIG.sheetId+"/edit"
+  writers:[], palette:"postcard", sheetLink:"https://docs.google.com/spreadsheets/d/"+CONFIG.sheetId+"/edit"
 }}
 let ST=freshState();
 try{const s=JSON.parse(localStorage.getItem(KEY)||"{}");UI_KEYS.forEach(k=>{if(s[k]!==undefined)ST[k]=s[k]})}catch(e){}
 function save(){try{const o={};UI_KEYS.forEach(k=>o[k]=ST[k]);localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
-function setPalette(p){ST.palette=p==="matcha"?"matcha":"plm";document.documentElement.dataset.palette=ST.palette;save()}
-document.documentElement.dataset.palette=ST.palette==="matcha"?"matcha":"plm";
+function setPalette(p){ST.palette=p==="matcha"?"matcha":"postcard";document.documentElement.dataset.palette=ST.palette;save()}
+document.documentElement.dataset.palette=ST.palette==="matcha"?"matcha":"postcard";
 
 /* ===================== HELPERS ===================== */
 const $=s=>document.querySelector(s);
@@ -688,6 +702,8 @@ const ICON={
 
 /* ===================== NAV ===================== */
 const NAV=[
+ {p:"week",t:"This week",i:"check",cnt:()=>(DATA.week&&DATA.week.items.filter(x=>!x.done).length)||""},
+ {div:1},
  {g:"Analytics"},
  {p:"overview",t:"Overview",i:"grid"},
  {p:"breakdown",t:"Breakdown",i:"layers"},
@@ -877,7 +893,8 @@ function savedCard(s){
     <div class="clamp">${esc(s.text)}</div>
     <div class="notebox ${s.note?"":"empty"}" data-note="${s.id}">${s.note?esc(s.note):"Why I saved this..."}</div>
     <div class="ft"><select class="sel" data-cat="${s.id}">${opts}</select>
-     <button class="btn sm" data-send="saved:${s.id}" title="Send to content bank">${ICON.bulb}Content bank</button></div>
+     <button class="btn sm" data-send="saved:${s.id}" title="Send to content bank">${ICON.bulb}Content bank</button>
+     ${s.url?`<button class="btn sm" data-unsave="${s.id}" title="Opens the post on LinkedIn so you can click Unsave there, and hides it here">${ICON.x}Open to unsave</button>`:""}</div>
    </div></div>`;
 }
 PAGES.saved=()=>{
@@ -906,11 +923,16 @@ PAGES.saved.bind=()=>{
     el.classList.remove("empty");el.innerHTML=`<textarea placeholder="Why I saved this...">${esc(s.note)}</textarea>`;
     const ta=el.querySelector("textarea");ta.focus();ta.onblur=()=>{const v=ta.value.trim();if(v!==s.note){s.note=v;write(setMany([[`'Saved posts'!H${s._row}`,v]]),"Note saved")}route()};
   });
-  const nf=$("#newFolder");if(nf)nf.onclick=()=>promptModal("New folder","Folder name","",v=>{if(!v||ST.folders.includes(v))return;ST.folders.push(v);save();route();toast("Folder added")});
+  const nf=$("#newFolder");if(nf)nf.onclick=()=>promptModal("New folder","Folder name","",v=>addFolder(v));
+  document.querySelectorAll("[data-unsave]").forEach(b=>b.onclick=()=>{const s=ST.saved.find(x=>x.id===b.dataset.unsave);if(!s)return;
+    window.open(s.url,"_blank","noopener");ST.saved=ST.saved.filter(x=>x!==s);DATA.saved=ST.saved;route();
+    write(setMany([[`'Saved posts'!J${s._row}`,"Removed"]]),"Opened on LinkedIn: click Unsave there. Hidden here (undo: clear Status in the sheet).")});
   const sy=$("#syncSaved");if(sy)sy.onclick=()=>refreshData(sy);
   bindSend();
 };
 
+function addFolder(v){v=String(v||"").trim();if(!v||ST.folders.includes(v))return toast("That folder already exists");ST.folders.push(v);route();
+  write(addRow("Folders",[v,"Active"]).then(r=>{if(r)DATA.folderRows[v]=r}),"Folder added. The LinkedIn save card shows it too.")}
 /* ----- Substack ----- */
 function writerList(){return DATA.substack.filter(w=>ST.writers.includes(w.writer))}
 function currentPost(w){
@@ -1054,9 +1076,10 @@ PAGES.settings=()=>{
   return `<div class="head"><div><h1 class="h1">Settings</h1><p class="sub">Folders, sections, writers, creators, people and the weekly Claude prompt. Removing anything always asks first.</p></div></div>
   <div class="grid g2">
    <div class="card"><div class="card-h"><h3 class="h2">Your account</h3></div>
-    <div class="set-row"><span class="grow">Colour palette</span><select class="sel" id="palSel"><option value="plm" ${ST.palette!=="matcha"?"selected":""}>Pretty Little Marketer</option><option value="matcha" ${ST.palette==="matcha"?"selected":""}>Matcha</option></select></div>
+    <div class="set-row"><span class="grow">Colour palette</span><select class="sel" id="palSel"><option value="postcard" ${ST.palette!=="matcha"?"selected":""}>Postcard Pastels</option><option value="matcha" ${ST.palette==="matcha"?"selected":""}>Matcha</option></select></div>
     <div class="set-row"><span class="grow">Your data</span><a class="btn sm" href="${esc(ST.sheetLink)}" target="_blank" rel="noopener">${ICON.ext}Open LinkedIn Post Tracker</a></div>
     <div class="set-row"><span class="grow">Posting goal</span><span class="lbl">${DATA.postingGoalPerWeek} posts a week (from your sheet)</span></div></div>
+   ${linksCard()}
    <div class="card"><div class="card-h"><h3 class="h2">Trend scan prompt</h3><button class="btn primary sm" id="copyP">Copy</button></div>
     <p class="lbl" style="margin-top:0">Runs on its own every Monday and Thursday at 10:30am IST while you're on a paid Claude plan. On the free plan, paste this into a Claude chat (with Google Sheets connected) on those days instead.</p>
     <div class="prompt">${esc(WEEKLY_PROMPT)}</div></div>
@@ -1077,7 +1100,8 @@ PAGES.settings.bind=()=>{
   document.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{const k=b.dataset.rm,v=b.dataset.v;
     confirmModal(`Remove "${v}"?`,k==="folders"?"Posts in this folder move back to Not sorted.":k==="bankSections"?"Ideas in this section will need a new section.":k==="creators"?"Their posts stop being collected from the next refresh.":"You'll stop seeing their posts.",()=>{
       ST[k]=ST[k].filter(x=>x!==v);save();route();
-      if(k==="folders"){const ch=ST.saved.filter(s=>s.cat===v);ch.forEach(s=>s.cat="");route();if(ch.length)write(setMany(ch.map(s=>[`'Saved posts'!G${s._row}`,""])),"Removed. Its posts are back in Not sorted.");else toast("Removed")}
+      if(k==="folders"){const ch=ST.saved.filter(s=>s.cat===v);ch.forEach(s=>s.cat="");route();const fr=DATA.folderRows[v];
+        write(setMany(ch.map(s=>[`'Saved posts'!G${s._row}`,""]).concat(fr?[[`'Folders'!B${fr}`,"Removed"]]:[])),ch.length?"Removed. Its posts are back in Not sorted.":"Removed")}
       else if(k==="writers"){const w=DATA.substack.find(x=>x.writer===v);if(w){DATA.substack=DATA.substack.filter(x=>x!==w);route();if(w._row)write(setMany([[`'Substack feeds'!C${w._row}`,"Removed"]]),"Removed. You won't see their posts any more.")}}
       else if(k==="creators"){const r=DATA.trend.accountRows[v];DATA.trend.accounts=ST.creators.slice();if(r)write(setMany([[`'Insights'!D${r}`,"Removed"]]),"Removed. Their posts stop being collected.")}
       else toast("Removed")})});
@@ -1089,9 +1113,63 @@ PAGES.settings.bind=()=>{
     if(k==="creators"){const h=v.replace(/^https?:\/\/(www\.)?instagram\.com\//i,"").replace(/[\/?#].*$/,"").replace(/^@/,"").trim().toLowerCase();inp.value="";
       if(!h||ST.creators.includes(h))return toast("Already on the list");ST.creators.push(h);DATA.trend.accounts=ST.creators.slice();route();
       write(addRow("Insights",[iso(new Date()),"Instagram account",h,"Active"]).then(r=>{if(r)DATA.trend.accountRows[h]=r}),"Added. Their posts get collected from the next refresh.");return}
+    if(k==="folders"){inp.value="";return addFolder(v)}
     ST[k].push(v);save();route();toast("Added")});
   $("#bk").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(ST,null,2)],{type:"application/json"}));a.download="command-center-backup-"+iso(new Date())+".json";a.click()};
   
+};
+
+function linksCard(){
+  const g={};DATA.links.forEach(l=>(g[l.group]=g[l.group]||[]).push(l));
+  return `<div class="card"><div class="card-h"><div><h3 class="h2">Your links</h3><div class="lbl">Docs, sheets, folders and connections. Edit the list in the Links tab of your sheet.</div></div><span class="count">${DATA.links.length}</span></div>
+   ${Object.keys(g).map(k=>`<div class="lbl" style="margin:12px 0 2px;text-transform:uppercase;letter-spacing:.06em;font-size:11px">${esc(k)}</div>`+g[k].map(l=>`<div class="set-row"><span class="grow">${esc(l.name)}${l.note?`<div class="lbl">${esc(l.note)}</div>`:""}</span><a class="btn sm" href="${esc(l.url)}" target="_blank" rel="noopener">${ICON.ext}Open</a></div>`).join("")).join("")||`<div class="empty-state" style="padding:16px">Add links in the Links tab of your sheet.</div>`}</div>`;
+}
+
+/* ===================== THIS WEEK ===================== */
+const DAYS7=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+function runsOn(day){const d=String(day).toLowerCase();if(/every day|daily/.test(d))return [0,1,2,3,4,5,6];return DAYS7.map((x,i)=>d.includes(x.toLowerCase())?i:-1).filter(i=>i>=0)}
+function lastRun(key){return key?DATA.activity.find(a=>a.key===key):null}
+function statusPill(a){
+  if(!a)return `<span class="tag2" title="No run recorded yet">Not run yet</span>`;
+  const st=a.status.toLowerCase(),c=st==="ok"?["#D2DEC8","#4F6B3B","Ran"]:st==="skipped"?["#FEF4B3","#9A8420","Skipped"]:["#F4D0D6","#B0485F","Failed"];
+  return `<span class="tag2" style="background:${c[0]};color:#2A2A24" title="${esc(a.detail)}"><i style="background:${c[1]}"></i>${c[2]} ${fd(a.when)}, ${a.when.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}</span>`;
+}
+function weekStart(d){d=new Date(d);const k=(d.getDay()+6)%7;d.setHours(0,0,0,0);d.setDate(d.getDate()-k);return d}
+PAGES.week=()=>{
+  const w=DATA.week,items=w.items,left=items.filter(x=>!x.done).length,today=(TODAY.getDay()+6)%7,ws=weekStart(TODAY);
+  const ap=DATA.apify,apPct=ap?Math.min(100,ap.used/ap.limit*100):0;
+  const mine=s=>s.you&&!/^nothing/i.test(s.you),daily=DATA.schedule.filter(s=>mine(s)&&runsOn(s.day).length===7).map(s=>s.you).filter((x,j,a)=>a.indexOf(x)===j);
+  const yours=DAYS7.map((d,i)=>({d,i,list:DATA.schedule.filter(s=>mine(s)&&runsOn(s.day).length<7&&runsOn(s.day).includes(i)).map(s=>s.you).filter((x,j,a)=>a.indexOf(x)===j)})).filter(x=>x.i<5||x.list.length);
+  const fri=DATA.schedule.filter(s=>mine(s)&&!s.key&&/fri/i.test(s.day));
+  const problems=DATA.schedule.map(s=>({s,a:lastRun(s.key)})).filter(x=>x.a&&/fail/i.test(x.a.status)&&x.a.when>=ws);
+  return `<div class="head"><div><h1 class="h1">This week</h1><p class="sub">${left?`${left} thing${left===1?"":"s"} for you this week. Everything else runs on its own.`:items.length?"All done for this week. Nice.":"Nothing for you yet. Your checklist lands on Thursday around 12:30."}</p></div>
+   <div class="acts">${problems.length?`<span class="pill" style="background:#F4D0D6;color:#2A2A24">${problems.length} run${problems.length===1?"":"s"} failed this week</span>`:`<span class="pill"><span class="live"></span>No failed runs this week</span>`}</div></div>
+  <div class="grid split">
+   <div class="card"><div class="card-h"><div><h3 class="h2">Your checklist</h3><div class="lbl">${w.of?"Week of "+fd(w.of):"Written on Thursdays at 12:05"}</div></div><span class="count">${left}</span></div>
+    ${items.length?items.map(x=>`<div class="set-row"><input type="checkbox" data-wk="${x._row}" ${x.done?"checked":""} style="width:18px;height:18px;accent-color:var(--ink)"><span class="grow" style="${x.done?"text-decoration:line-through;color:var(--muted)":""}">${esc(x.task)}</span>${x.link?`<a class="btn sm" href="${esc(x.link)}" target="_blank" rel="noopener">${ICON.ext}Open</a>`:""}</div>`).join("")
+      :`<div class="empty-state" style="padding:20px">Your checklist arrives Thursday around 12:30, with a link next to every task.</div>`}</div>
+   <div class="card"><div class="card-h"><h3 class="h2">Your part, day by day</h3></div>
+    ${daily.length?`<div class="lbl" style="margin-bottom:6px">Every day: ${daily.map(esc).join(" ")}</div>`:""}
+    ${yours.map(x=>`<div class="set-row" style="align-items:flex-start${x.i===today?";background:var(--line2);margin:0 -10px;padding-left:10px;padding-right:10px;border-radius:10px":""}"><b style="width:48px;flex:none">${x.d}${x.i===today?"<div class='lbl'>today</div>":""}</b><span class="grow">${x.list.length?x.list.map(esc).join("<br>"):`<span class="lbl">Nothing needed</span>`}</span></div>`).join("")}
+    <div class="lbl" style="margin-top:12px">Apify credit</div>
+    ${ap?`<div style="height:8px;border-radius:8px;background:var(--line2);margin:6px 0;overflow:hidden"><div style="height:100%;width:${apPct.toFixed(0)}%;background:${ap.limit-ap.used<1.5?"#C9687E":"var(--ink)"}"></div></div>
+     <div class="lbl">$${ap.used.toFixed(2)} of $${ap.limit} used, resets ${ap.resets?fd(ap.resets):"monthly"}. Instagram pauses below $1.50 left, LinkedIn research below $0.75.</div>`
+     :`<div class="lbl">Shows after the extension's next Apify run.</div>`}</div>
+  </div>
+  <div class="card mt"><div class="card-h"><div><h3 class="h2">What runs on its own</h3><div class="lbl">India time. Hover a status to see what happened. Edit the list in the Schedule tab.</div></div></div>
+   <div style="overflow-x:auto"><table class="tbl" style="width:100%;border-collapse:collapse;font-size:13px">
+    <thead><tr>${["When","Job","Runs on","What it does","Last run"].map(h=>`<th style="text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);font-weight:500;color:var(--muted)">${h}</th>`).join("")}</tr></thead>
+    <tbody>${DATA.schedule.filter(s=>s.key).map(s=>{const a=lastRun(s.key);return `<tr>
+      <td style="padding:10px;border-bottom:1px solid var(--line2);white-space:nowrap"><b>${esc(s.day)}</b><div class="lbl">${esc(s.time)}</div></td>
+      <td style="padding:10px;border-bottom:1px solid var(--line2)">${esc(s.job)}</td>
+      <td style="padding:10px;border-bottom:1px solid var(--line2);white-space:nowrap">${esc(s.by)}</td>
+      <td style="padding:10px;border-bottom:1px solid var(--line2);color:var(--muted)">${esc(s.what)}</td>
+      <td style="padding:10px;border-bottom:1px solid var(--line2)">${statusPill(a)}${a&&!/^ok$/i.test(a.status)?`<div class="lbl" style="margin-top:4px;max-width:260px">${esc(a.detail)}</div>`:""}</td></tr>`}).join("")}</tbody></table></div>
+   ${DATA.schedule.length?"":`<div class="empty-state">The Schedule tab in your sheet is empty.</div>`}</div>`;
+};
+PAGES.week.bind=()=>{
+  document.querySelectorAll("[data-wk]").forEach(c=>c.onchange=()=>{const it=DATA.week.items.find(x=>x._row===+c.dataset.wk);if(!it)return;it.done=c.checked;route();
+    write(setMany([[`'This week'!E${it._row}`,c.checked?"TRUE":"FALSE"]]),c.checked?"Ticked off":"Unticked")});
 };
 
 /* ===================== MODALS ===================== */
@@ -1188,7 +1266,7 @@ document.addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLower
 function route(){
   const p=(location.hash.slice(1)||"overview");const page=PAGES[p]?p:"overview";
   $("#page").innerHTML=PAGES[page]();PAGES[page].bind&&PAGES[page].bind();renderNav(page);
-  document.title=(page==="overview"?"":({breakdown:"Breakdown",saved:"Saved posts",substack:"Substack",bank:"Content bank",calendar:"Content calendar",trending:"Trending topics",settings:"Settings"}[page]+" · "))+"Sahla's Command Center";
+  document.title=(page==="overview"?"":({week:"This week",breakdown:"Breakdown",saved:"Saved posts",substack:"Substack",bank:"Content bank",calendar:"Content calendar",trending:"Trending topics",settings:"Settings"}[page]+" · "))+"Sahla's Command Center";
 }
 window.addEventListener("hashchange",()=>{if(!LOADED)return;route();window.scrollTo(0,0)});
 ST.theme="light";document.documentElement.dataset.theme="light";
