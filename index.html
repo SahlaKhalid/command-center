@@ -497,9 +497,9 @@ const WEEKDAYS=["Monday","Tuesday","Wednesday","Thursday","Friday"];
 function apifyParse(a){const m=a.detail.match(/([\d.]+)\s*\|\s*([\d.]+)\s*\|\s*(\d{4}-\d{2}-\d{2})/);return m?{used:+m[1],limit:+m[2],resets:toDate(m[3]),at:a.when}:null}
 function fmtStamp(d){return d?fd(d)+", "+d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):"not yet"}
 
-const TABS=["Analytics","Insights","Saved posts","Substack","Idea Bank","Post Pipeline","Engagement","People feed","Trending topics","Substack feeds","Schedule","Activity","This week","Links","Folders"];
+const TABS=["Analytics","Insights","Saved posts","Substack","Idea Bank","Post Pipeline","Engagement","People feed","Trending topics","Substack feeds","Schedule","Activity","This week","Links","Folders","Stats inbox"];
 async function loadAll(){
-  const v=await readTabs(TABS);const [an,ins,sv,sub,idb,pp,eng,pf,tt,sf,sch,act,wk2,lnk,fol]=v.map(rowsToObjs);
+  const v=await readTabs(TABS);const [an,ins,sv,sub,idb,pp,eng,pf,tt,sf,sch,act,wk2,lnk,fol,sbx]=v.map(rowsToObjs);
 
   // Analytics -> posts
   let lastSync=null;
@@ -579,6 +579,7 @@ async function loadAll(){
     .map(r=>({_row:r._row,task:String(r["Task"]),link:String(r["Link"]||""),done:yes(r["Done"])}))};
   DATA.links=lnk.filter(r=>String(r["Name"]).trim()&&String(r["URL"]).trim()).map(r=>({name:String(r["Name"]),url:String(r["URL"]),group:String(r["Group"]||"Other"),note:String(r["Note"]||"")}));
   DATA.folderRows={};const fl=[];fol.forEach(r=>{const f=String(r["Folder"]).trim();if(f&&!/removed/i.test(r["Status"])&&!fl.includes(f)){fl.push(f);DATA.folderRows[f]=r._row}});
+  DATA.statsBox=sbx.map(r=>({when:toDate(r["Added on"]),src:String(r["Source"]||""),status:String(r["Status"]||""),done:toDate(r["Processed on"])})).filter(r=>r.when).sort((a,b)=>b.when-a.when);
   const ap=DATA.activity.find(a=>a.key==="apify-usage");DATA.apify=ap?apifyParse(ap):null;
 
   // hand over to the page state
@@ -1156,6 +1157,7 @@ PAGES.week=()=>{
      <div class="lbl">$${ap.used.toFixed(2)} of $${ap.limit} used, resets ${ap.resets?fd(ap.resets):"monthly"}. Instagram pauses below $1.50 left, LinkedIn research below $0.75.</div>`
      :`<div class="lbl">Shows after the extension's next Apify run.</div>`}</div>
   </div>
+  ${statsDropCard()}
   <div class="card mt"><div class="card-h"><div><h3 class="h2">What runs on its own</h3><div class="lbl">India time. Hover a status to see what happened. Edit the list in the Schedule tab.</div></div></div>
    <div style="overflow-x:auto"><table class="tbl" style="width:100%;border-collapse:collapse;font-size:13px">
     <thead><tr>${["When","Job","Runs on","What it does","Last run"].map(h=>`<th style="text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);font-weight:500;color:var(--muted)">${h}</th>`).join("")}</tr></thead>
@@ -1168,9 +1170,48 @@ PAGES.week=()=>{
    ${DATA.schedule.length?"":`<div class="empty-state">The Schedule tab in your sheet is empty.</div>`}</div>`;
 };
 PAGES.week.bind=()=>{
+  bindStatsDrop();
   document.querySelectorAll("[data-wk]").forEach(c=>c.onchange=()=>{const it=DATA.week.items.find(x=>x._row===+c.dataset.wk);if(!it)return;it.done=c.checked;route();
     write(setMany([[`'This week'!E${it._row}`,c.checked?"TRUE":"FALSE"]]),c.checked?"Ticked off":"Unticked")});
 };
+
+/* ===================== LINKEDIN STATS DROP =====================
+   Download your stats from LinkedIn (any export) and drop the file here, or paste anything you copied.
+   It goes into the "Stats inbox" tab as plain text; Claude turns it into your Analytics on Monday and Thursday. */
+function statsDropCard(){
+  const b=DATA.statsBox||[],waiting=b.filter(x=>!/added|done/i.test(x.status)),last=b.find(x=>/added|done/i.test(x.status));
+  return `<div class="card mt"><div class="card-h"><div><h3 class="h2">Your LinkedIn post stats</h3><div class="lbl">On LinkedIn: Analytics → Export (any date range). Drop the file here, or paste anything you copied. No sorting or columns needed.</div></div>
+   <a class="btn sm" href="https://www.linkedin.com/analytics/creator/content/" target="_blank" rel="noopener">${ICON.ext}Open LinkedIn analytics</a></div>
+   <div id="statsDrop" style="border:1.5px dashed var(--line);border-radius:14px;padding:22px;text-align:center;cursor:pointer">
+    <b>Drop the file here</b> <span class="lbl">or click to choose it (.xlsx, .csv)</span>
+    <input type="file" id="statsFile" accept=".xlsx,.xls,.csv,.txt" style="display:none" multiple></div>
+   <textarea id="statsPaste" class="input" placeholder="…or paste here, then press Send" style="width:100%;height:70px;margin-top:10px;resize:vertical"></textarea>
+   <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px;flex-wrap:wrap">
+    <span class="lbl">${waiting.length?`${waiting.length} drop${waiting.length===1?"":"s"} waiting. Claude adds ${waiting.length===1?"it":"them"} to your dashboard on Monday or Thursday morning.`:last?`Last added to your dashboard ${fd(last.done||last.when)}.`:"Nothing dropped yet."}</span>
+    <button class="btn primary" id="statsSend">Send</button></div></div>`;
+}
+async function sheetText(file){
+  if(/\.(csv|txt)$/i.test(file.name))return [{part:"csv",text:await file.text()}];
+  if(!window.XLSX)await new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js";sc.onload=ok;sc.onerror=()=>no(new Error("Couldn't load the file reader"));document.head.appendChild(sc)});
+  const wb=XLSX.read(await file.arrayBuffer());
+  return wb.SheetNames.map(n=>({part:n,text:XLSX.utils.sheet_to_csv(wb.Sheets[n])})).filter(x=>x.text.replace(/[,\s]/g,"").length);
+}
+async function sendStats(parts,source){
+  const today=isoD(TODAY),rows=[];
+  parts.forEach(p=>{for(let i=0;i<p.text.length;i+=40000)rows.push([today,source,p.part+(p.text.length>40000?` (${i/40000+1})`:""),p.text.slice(i,i+40000),"New",""])});
+  if(!rows.length)return toast("That looked empty");
+  const r=await addRow("Stats inbox",rows[0]);for(const x of rows.slice(1))await addRow("Stats inbox",x);
+  (DATA.statsBox=DATA.statsBox||[]).unshift({when:new Date(),src:source,status:"New"});route();
+  toast("Got it. Claude adds it to your dashboard on Monday or Thursday morning.");
+}
+function bindStatsDrop(){
+  const d=$("#statsDrop"),f=$("#statsFile");if(!d)return;
+  const take=async files=>{try{for(const file of files){toast("Reading "+file.name+"…");await sendStats(await sheetText(file),file.name)}}catch(e){toast(e.message)}};
+  d.onclick=()=>f.click();f.onchange=()=>take([...f.files]);
+  d.ondragover=e=>{e.preventDefault();d.style.background="var(--line2)"};d.ondragleave=()=>d.style.background="";
+  d.ondrop=e=>{e.preventDefault();d.style.background="";take([...e.dataTransfer.files])};
+  $("#statsSend").onclick=()=>{const t=$("#statsPaste").value.trim();if(!t)return toast("Paste something first");sendStats([{part:"pasted",text:t}],"Pasted")};
+}
 
 /* ===================== MODALS ===================== */
 function openModal(html,bind){$("#modal").innerHTML=html;$("#scrim").classList.add("show");bind&&bind()}
