@@ -172,7 +172,7 @@ select.sel{border:1px solid var(--line);background:var(--card);border-radius:999
 .pc{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow);transition:transform .15s}
 .pc:hover{transform:translateY(-2px)}
 .pc .img{height:150px;position:relative}
-.pc .img img{width:100%;height:100%;object-fit:cover;display:block}
+.pc .img img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
 .pc .cat{position:absolute;top:10px;left:10px;font-size:11px;font-weight:600;background:rgba(255,252,246,.9);color:#2A2A24;border-radius:999px;padding:3px 9px}
 .pc .bd{padding:14px 16px;display:flex;flex-direction:column;gap:10px;flex:1}
 .who{display:flex;align-items:center;gap:8px;font-size:12.5px}
@@ -915,7 +915,10 @@ PAGES.saved=()=>{
     <select class="sel" id="qaFolder"><option value="">Not sorted</option>${ST.folders.map(f=>`<option>${esc(f)}</option>`).join("")}</select>
     <input class="input" id="qaNote" placeholder="Why I saved it (optional)" style="flex:2;min-width:200px">
     <button class="btn primary" id="qaAdd">${ICON.plus}Add</button></div>
-   <textarea class="input" id="qaText" placeholder="Optional: paste the first lines of the post, so you can recognise it here" style="width:100%;height:46px;margin-top:8px;resize:vertical"></textarea></div>
+   <div id="qaShot" tabindex="0" style="margin-top:8px;border:1.5px dashed var(--line);border-radius:12px;padding:12px;display:flex;gap:12px;align-items:center;cursor:text;background:var(--pink);background:color-mix(in srgb,var(--pink) 35%,transparent)">
+    <div id="qaPrev" style="width:72px;height:54px;border-radius:8px;background:var(--line2);flex:none;background-size:cover;background-position:top"></div>
+    <div class="lbl" id="qaShotLbl"><b style="color:var(--ink)">Optional: paste a screenshot of the post here</b><br>Mac: Cmd + Ctrl + Shift + 4, drag over the post, then click here and press Cmd + V. It goes straight from your clipboard, nothing is saved on your computer or Drive.</div></div>
+   <textarea class="input" id="qaText" placeholder="Or paste the first lines of the post instead" style="width:100%;height:42px;margin-top:8px;resize:vertical"></textarea></div>
   <div class="card-h" style="justify-content:flex-start;margin-top:24px"><h3 class="h2">Not sorted yet</h3><span class="count" title="Saved posts waiting to be sorted into a folder">${uns.length}</span></div>
   ${uns.length?`<div class="pgrid">${uns.map(savedCard).join("")}</div>`:`<div class="empty-state">All sorted. New saves will show up here first.</div>`}
   <div class="card-h mt2"><h3 class="h2">Folders</h3></div>
@@ -933,13 +936,18 @@ PAGES.saved.bind=()=>{
     const ta=el.querySelector("textarea");ta.focus();ta.onblur=()=>{const v=ta.value.trim();if(v!==s.note){s.note=v;write(setMany([[`'Saved posts'!H${s._row}`,v]]),"Note saved")}route()};
   });
   const nf=$("#newFolder");if(nf)nf.onclick=()=>promptModal("New folder","Folder name","",v=>addFolder(v));
+  const qs=$("#qaShot");if(qs){qs.onclick=()=>qs.focus();
+    const take=async blob=>{try{const url=await shrinkShot(blob);window.__qaShot=url;$("#qaPrev").style.backgroundImage=`url(${url})`;$("#qaShotLbl").innerHTML="<b style='color:var(--ink)'>Screenshot added.</b> Paste again to replace it."}catch(e){toast("Couldn't read that image")}};
+    document.onpaste=e=>{if(location.hash.replace("#","")!=="saved")return;const it=[...(e.clipboardData||{}).items||[]].find(i=>i.type.startsWith("image/"));if(it){e.preventDefault();take(it.getAsFile())}};
+    qs.ondragover=e=>e.preventDefault();qs.ondrop=e=>{e.preventDefault();const f=[...e.dataTransfer.files].find(f=>f.type.startsWith("image/"));if(f)take(f)};}
   const qa=$("#qaAdd");if(qa)qa.onclick=()=>{
     const url=$("#qaUrl").value.trim(),m=url.match(/linkedin\.com\/\S+/i);if(!m)return toast("Paste a LinkedIn post link first");
     const id=(url.match(/(\d{15,})/)||[,""])[1];
     if(ST.saved.some(x=>(id&&String(x.url).includes(id))||x.url===url))return toast("That post is already here");
     const folder=$("#qaFolder").value,note=$("#qaNote").value.trim(),text=$("#qaText").value.trim().replace(/\s+/g," ").slice(0,280);
-    const row=[id,isoD(TODAY),"",url,text,"",folder,note,"",""];
-    write(addRow("Saved posts",row).then(r=>{ST.saved.unshift({id:"s"+(r||Date.now()),_row:r,author:"LinkedIn post",role:"",text,savedOn:isoD(TODAY),cat:folder,note,img:null,url,postedOn:postedFromId(url)});DATA.saved=ST.saved;route()}),folder?`Added to ${folder}`:"Added to Not sorted");
+    const shot=window.__qaShot||"";
+    const row=[id,isoD(TODAY),"",url,text,shot,folder,note,"",""];window.__qaShot="";
+    write(addRow("Saved posts",row).then(r=>{ST.saved.unshift({id:"s"+(r||Date.now()),_row:r,author:"LinkedIn post",role:"",text,savedOn:isoD(TODAY),cat:folder,note,img:shot||null,url,postedOn:postedFromId(url)});DATA.saved=ST.saved;route()}),folder?`Added to ${folder}`:"Added to Not sorted");
   };
   document.querySelectorAll("[data-unsave]").forEach(b=>b.onclick=()=>{const s=ST.saved.find(x=>x.id===b.dataset.unsave);if(!s)return;
     window.open(s.url,"_blank","noopener");ST.saved=ST.saved.filter(x=>x!==s);DATA.saved=ST.saved;route();
@@ -950,6 +958,15 @@ PAGES.saved.bind=()=>{
 
 function addFolder(v){v=String(v||"").trim();if(!v||ST.folders.includes(v))return toast("That folder already exists");ST.folders.push(v);route();
   write(addRow("Folders",[v,"Active"]).then(r=>{if(r)DATA.folderRows[v]=r}),"Folder added. The LinkedIn save card shows it too.")}
+// A pasted screenshot becomes a small picture stored in the sheet cell itself (no file anywhere)
+async function shrinkShot(blob){
+  const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(blob)});
+  let w=Math.min(480,img.width),q=.7,out="";
+  for(let n=0;n<8;n++){const c=document.createElement("canvas");c.width=w;c.height=Math.round(img.height*w/img.width);
+    const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+    out=c.toDataURL("image/jpeg",q);if(out.length<45000)break;q=Math.max(.35,q-.1);w=Math.round(w*.85)}
+  if(out.length>=49000)throw new Error("too big");return out;
+}
 /* ----- Substack ----- */
 function writerList(){return DATA.substack.filter(w=>ST.writers.includes(w.writer))}
 function currentPost(w){
@@ -1161,7 +1178,13 @@ PAGES.week=()=>{
   const problems=DATA.schedule.map(s=>({s,a:lastRun(s.key)})).filter(x=>x.a&&/fail/i.test(x.a.status)&&x.a.when>=ws);
   return `<div class="head"><div><h1 class="h1">This week</h1><p class="sub">${left?`${left} thing${left===1?"":"s"} for you this week. Everything else runs on its own.`:items.length?"All done for this week. Nice.":"Nothing for you yet. Your checklist lands on Thursday around 12:30."}</p></div>
    <div class="acts">${problems.length?`<span class="pill" style="background:#F4D0D6;color:#2A2A24">${problems.length} run${problems.length===1?"":"s"} failed this week</span>`:`<span class="pill"><span class="live"></span>No failed runs this week</span>`}</div></div>
-  <div class="grid split">
+  <div class="grid g4">
+   ${stat("c-pink",0,"var(--pink-d)","check","For you this week",left,"",items.length?`${items.length-left} of ${items.length} done`:"Checklist lands Monday")}
+   ${stat("c-sage",1,"var(--sage-d)","users","Engage today",engageLeft(),"",today<5?["Monday","Tuesday","Wednesday","Thursday","Friday"][today]+" group":"Weekend, no list")}
+   ${stat("c-tan",2,"var(--tan-d)","refresh","Ran this week",ranThisWeek(ws),"",problems.length?`${problems.length} failed`:"No failed runs")}
+   ${stat("c-olive",3,"var(--olive-d)","star","Next up",nextJob().t,"",nextJob().j)}
+  </div>
+  <div class="grid split mt">
    <div class="card"><div class="card-h"><div><h3 class="h2">Your checklist</h3><div class="lbl">${w.of?"Week of "+fd(w.of):"Written on Thursdays at 12:05"}</div></div><span class="count">${left}</span></div>
     ${items.length?items.map(x=>`<div class="set-row"><input type="checkbox" data-wk="${x._row}" ${x.done?"checked":""} style="width:18px;height:18px;accent-color:var(--ink)"><span class="grow" style="${x.done?"text-decoration:line-through;color:var(--muted)":""}">${esc(x.task)}</span>${x.link?`<a class="btn sm" href="${esc(x.link)}" target="_blank" rel="noopener">${ICON.ext}Open</a>`:""}</div>`).join("")
       :`<div class="empty-state" style="padding:20px">Your checklist arrives Thursday around 12:30, with a link next to every task.</div>`}</div>
@@ -1192,6 +1215,12 @@ PAGES.week.bind=()=>{
     write(setMany([[`'This week'!E${it._row}`,c.checked?"TRUE":"FALSE"]]),c.checked?"Ticked off":"Unticked")});
 };
 
+function engageLeft(){const rows=DATA.peopleRows||[],d=(TODAY.getDay()+6)%7;if(d>4)return 0;const list=rows.filter((p,i)=>i%5===d);let done=[];try{done=JSON.parse(localStorage.getItem("scc-engaged-"+isoD(TODAY))||"[]")}catch(e){}return list.filter(p=>!done.includes(p.name)).length}
+function ranThisWeek(ws){return DATA.activity.filter(a=>a.when>=ws&&/^ok$/i.test(a.status)&&a.key!=="apify-usage").length}
+function nextJob(){const now=new Date(),dn=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];let best=null;
+  DATA.schedule.filter(s=>s.key&&/\d{1,2}:\d{2}/.test(s.time)).forEach(s=>{const [h,m]=s.time.match(/(\d{1,2}):(\d{2})/).slice(1).map(Number);
+    runsOn(s.day).forEach(i=>{const dow=(i+1)%7;for(let k=0;k<8;k++){const d=new Date(now);d.setDate(now.getDate()+k);d.setHours(h,m,0,0);if(d.getDay()===dow&&d>now){if(!best||d<best.d)best={d,s};break}}})});
+  return best?{t:(best.d.toDateString()===now.toDateString()?"Today":dn[best.d.getDay()])+" "+best.s.time,j:best.s.job}:{t:"–",j:""}}
 /* ===================== ENGAGE TODAY =====================
    Your people split into 5 groups, one per weekday. You open each profile yourself; nothing reads LinkedIn for you. */
 function engageCard(){
