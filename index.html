@@ -1035,7 +1035,7 @@ function feed(){
   const rows=DATA.feed.filter(r=>!r.opened);const order=WEEKDAYS.slice();const todayName=["Sunday",...WEEKDAYS,"Saturday"][TODAY.getDay()];
   const groups={};rows.forEach(r=>{const g=r.group||"Other";(groups[g]=groups[g]||[]).push(r)});
   const names=Object.keys(groups).sort((a,b)=>(a===todayName?-1:b===todayName?1:order.indexOf(b)-order.indexOf(a)));
-  return names.map(g=>({label:g===todayName?`Checked today · ${g} group`:`Still unopened · ${g} group`,
+  return names.map(g=>({label:!WEEKDAYS.includes(g)?`Still unopened · collected Monday`:g===todayName?`Checked today · ${g} group`:`Still unopened · ${g} group`,
     rows:groups[g].sort((a,b)=>(b.posted||0)-(a.posted||0)).map(r=>({...r,plat:"LinkedIn",ago:r.posted?(Math.round((Date.now()-r.posted)/36e5)<24?Math.max(1,Math.round((Date.now()-r.posted)/36e5))+"h ago":Math.round((Date.now()-r.posted)/DAY)+"d ago"):""}))}));
 }
 const REFRESH_DAYS=[1,4]; // Monday and Thursday
@@ -1057,7 +1057,7 @@ PAGES.trending=()=>{
    <h3 class="h2" style="font-family:var(--sans);font-weight:600;font-size:16px">${esc(t.name)}</h3><p class="ex" style="margin:0;color:var(--ink2);font-size:13px">${esc(t.what)}</p>
    ${t.tag?`<div class="lbl">↗ ${esc(t.tag)}</div>`:""}<div class="fit">✦ <b>Your fit:</b> ${esc(t.fit)}</div>${t.hook?`<div class="hook">"${esc(t.hook)}"</div>`:""}
    <div style="display:flex;justify-content:flex-end"><button class="btn sm" data-send="topic:${i}">${ICON.bulb}Send to content bank</button></div></div>`).join("")}</div>${T.topics.length?"":`<div class="empty-state">Topics appear after the first weekly refresh.</div>`}
-  <div class="card mt2"><div class="card-h"><div><h3 class="h2">From people you follow</h3><div class="lbl">${DATA.people.length} people, checked in 5 groups (Mon to Fri). Open a post and it leaves the list.</div></div><a class="btn sm" href="#settings">Edit list</a></div>
+  <div class="card mt2"><div class="card-h"><div><h3 class="h2">From people you follow</h3><div class="lbl">${DATA.people.length} people, collected every Monday through Apify (never your account). Open a post and it leaves the list.</div></div><a class="btn sm" href="#settings">Edit list</a></div>
    ${f.length?f.map(d=>`<div class="daylabel">${d.label}</div>${d.rows.map(r=>`<div class="feed-row"><div class="thumb">${ph(r.ph)}</div><div class="tx"><div style="display:flex;gap:8px;align-items:center"><b>${esc(r.name)}</b><span class="${r.plat==="LinkedIn"?"lin":"ig"}">${r.plat==="LinkedIn"?"in":"IG"}</span></div><p>${esc(r.text||"New post")}</p></div><span class="when">${r.ago}</span><a class="btn sm" href="#" data-open="${r.id}">${ICON.ext}Open</a></div>`).join("")}`).join(""):`<div class="empty-state">You've opened everything. Tomorrow's group gets checked in the morning.</div>`}
   </div>`;
 };
@@ -1091,8 +1091,8 @@ PAGES.settings=()=>{
     <p class="lbl" style="margin-top:0">Your sheet is the main copy. This downloads your dashboard settings and edits as a file too.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="bk">${ICON.dl}Download backup</button></div></div>
   </div>
-  <div class="card mt"><div class="card-h"><div><h3 class="h2">People you follow</h3><div class="lbl">Daily and Weekly lists from your Engagement tab, split into 5 groups. Each weekday, one group gets checked.</div></div><span class="count">${DATA.people.length}</span></div>
-   <div class="rot">${g.map((grp,i)=>`<div class="day ${i===td?"today":""}"><b>${dn[i]}${i===td?" · today":""}</b>${grp.map(n=>`<div>${esc(n)}</div>`).join("")}</div>`).join("")}</div></div>`;
+  <div class="card mt"><div class="card-h"><div><h3 class="h2">People you follow</h3><div class="lbl">Everyone marked "Track in dashboard = Yes" in your Engagement tab. Their new posts are collected every Monday through Apify, never through your account.</div></div><span class="count">${DATA.people.length}</span></div>
+   <div style="display:flex;flex-wrap:wrap;gap:6px">${DATA.people.map(n=>`<span class="tag2">${esc(n)}</span>`).join("")}</div></div>`;
 };
 PAGES.settings.bind=()=>{
   $("#copyP").onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(WEEKLY_PROMPT):Promise.reject()).then(()=>toast("Prompt copied"),()=>toast("Select the text and copy it"))};
