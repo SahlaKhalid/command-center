@@ -917,7 +917,7 @@ PAGES.saved=()=>{
     <button class="btn primary" id="qaAdd">${ICON.plus}Add</button></div>
    <div id="qaShot" tabindex="0" style="margin-top:8px;border:1.5px dashed var(--line);border-radius:12px;padding:12px;display:flex;gap:12px;align-items:center;cursor:text;background:var(--pink);background:color-mix(in srgb,var(--pink) 35%,transparent)">
     <div id="qaPrev" style="width:72px;height:54px;border-radius:8px;background:var(--line2);flex:none;background-size:cover;background-position:top"></div>
-    <div class="lbl" id="qaShotLbl"><b style="color:var(--ink)">Optional: paste a screenshot of the post here</b><br>Mac: Cmd + Ctrl + Shift + 4, drag over the post, then click here and press Cmd + V. It goes straight from your clipboard, nothing is saved on your computer or Drive.</div></div>
+    <div class="lbl" id="qaShotLbl"><b style="color:var(--ink)">Optional: paste a screenshot of the post here</b><br>Mac: Cmd + Ctrl + Shift + 4, drag over the post, then click here and press Cmd + V.</div></div>
    <textarea class="input" id="qaText" placeholder="Or paste the first lines of the post instead" style="width:100%;height:42px;margin-top:8px;resize:vertical"></textarea></div>
   <div class="card-h" style="justify-content:flex-start;margin-top:24px"><h3 class="h2">Not sorted yet</h3><span class="count" title="Saved posts waiting to be sorted into a folder">${uns.length}</span></div>
   ${uns.length?`<div class="pgrid">${uns.map(savedCard).join("")}</div>`:`<div class="empty-state">All sorted. New saves will show up here first.</div>`}
@@ -1198,7 +1198,7 @@ PAGES.week=()=>{
   </div>
   ${engageCard()}
   ${statsDropCard()}
-  <div class="card mt"><div class="card-h"><div><h3 class="h2">What runs on its own</h3><div class="lbl">India time. Hover a status to see what happened. Edit the list in the Schedule tab.</div></div></div>
+  <div class="card mt"><div class="card-h"><div><h3 class="h2">What runs on its own</h3><div class="lbl">Hover a status to see what happened. Edit the list in the Schedule tab.</div></div></div>
    <div style="overflow-x:auto"><table class="tbl" style="width:100%;border-collapse:collapse;font-size:13px">
     <thead><tr>${["When","Job","Runs on","What it does","Last run"].map(h=>`<th style="text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);font-weight:500;color:var(--muted)">${h}</th>`).join("")}</tr></thead>
     <tbody>${DATA.schedule.filter(s=>s.key).map(s=>{const a=lastRun(s.key);return `<tr>
@@ -1220,7 +1220,9 @@ function ranThisWeek(ws){return DATA.activity.filter(a=>a.when>=ws&&/^ok$/i.test
 function nextJob(){const now=new Date(),dn=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];let best=null;
   DATA.schedule.filter(s=>s.key&&/\d{1,2}:\d{2}/.test(s.time)).forEach(s=>{const [h,m]=s.time.match(/(\d{1,2}):(\d{2})/).slice(1).map(Number);
     runsOn(s.day).forEach(i=>{const dow=(i+1)%7;for(let k=0;k<8;k++){const d=new Date(now);d.setDate(now.getDate()+k);d.setHours(h,m,0,0);if(d.getDay()===dow&&d>now){if(!best||d<best.d)best={d,s};break}}})});
-  return best?{t:(best.d.toDateString()===now.toDateString()?"Today":dn[best.d.getDay()])+" "+best.s.time,j:best.s.job}:{t:"–",j:""}}
+  const full=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],tm=new Date(now);tm.setDate(now.getDate()+1);
+  const jobName=j=>/^job radar/i.test(j)?"Job scans":j;
+  return best?{t:best.d.toDateString()===now.toDateString()?"Today":best.d.toDateString()===tm.toDateString()?"Tomorrow":full[best.d.getDay()],j:jobName(best.s.job)}:{t:"–",j:""}}
 /* ===================== ENGAGE TODAY =====================
    Your people split into 5 groups, one per weekday. You open each profile yourself; nothing reads LinkedIn for you. */
 function engageCard(){
@@ -1229,10 +1231,10 @@ function engageCard(){
   let done=[];try{done=JSON.parse(localStorage.getItem(key)||"[]")}catch(e){}
   if(d>4)return `<div class="card mt"><div class="card-h"><div><h3 class="h2">Engage today</h3><div class="lbl">Weekend, no list. Monday's group: ${g[0].map(p=>esc(p.name)).join(", ")||"nobody yet"}.</div></div></div></div>`;
   const list=g[d],left=list.filter(p=>!done.includes(p.name)).length;
-  return `<div class="card mt"><div class="card-h"><div><h3 class="h2">Engage today · ${dn[d]} group</h3><div class="lbl">Open each profile, read their latest posts, leave a thoughtful comment if one fits. 15 to 20 minutes. Tomorrow shows the next group.</div></div><span class="count">${left}</span></div>
+  return `<div class="card mt"><div class="card-h"><div><h3 class="h2">Engage today · ${dn[d]} group</h3></div><span class="count">${left}</span></div>
    ${list.length?list.map(p=>`<div class="set-row"><input type="checkbox" data-eng="${esc(p.name)}" ${done.includes(p.name)?"checked":""} style="width:18px;height:18px;accent-color:var(--ink)">
      <span class="grow" style="${done.includes(p.name)?"text-decoration:line-through;color:var(--muted)":""}"><b>${esc(p.name)}</b>${p.who?`<div class="lbl">${esc(p.who)}</div>`:""}</span>
-     ${p.url?`<a class="btn sm" href="${esc(p.url.replace(/\/$/,""))}/recent-activity/all/" target="_blank" rel="noopener">${ICON.ext}Their posts</a>`:`<span class="lbl">No profile link</span>`}</div>`).join("")
+     ${p.url?`<a class="btn sm" href="${esc(p.url.replace(/\/$/,""))}/recent-activity/all/" target="_blank" rel="noopener">${ICON.ext}LinkedIn</a>`:`<span class="lbl">No profile link</span>`}</div>`).join("")
     :`<div class="empty-state" style="padding:16px">Mark people "Track in dashboard = Yes" in your Engagement tab.</div>`}</div>`;
 }
 function bindEngage(){
@@ -1246,7 +1248,7 @@ function bindEngage(){
    It goes into the "Stats inbox" tab as plain text; Claude turns it into your Analytics on Monday and Thursday. */
 function statsDropCard(){
   const b=DATA.statsBox||[],waiting=b.filter(x=>!/added|done/i.test(x.status)),last=b.find(x=>/added|done/i.test(x.status));
-  return `<div class="card mt"><div class="card-h"><div><h3 class="h2">Drop your LinkedIn files</h3><div class="lbl">Post stats: Analytics → Export. Saved posts catch-up: Settings → Data privacy → Get a copy of your data (the .zip LinkedIn emails you). Drop either here, or paste anything you copied. No sorting or columns needed.</div></div>
+  return `<div class="card mt"><div class="card-h"><div><h3 class="h2">Drop your LinkedIn files</h3><div class="lbl">Post stats: Analytics → Export. Saved posts catch-up: Settings → Data privacy → Get a copy of your data (the .zip LinkedIn emails you). Drop either here, or paste anything you copied.</div></div>
    <a class="btn sm" href="https://www.linkedin.com/analytics/creator/content/" target="_blank" rel="noopener">${ICON.ext}Open LinkedIn analytics</a></div>
    <div id="statsDrop" style="border:1.5px dashed var(--line);border-radius:14px;padding:22px;text-align:center;cursor:pointer">
     <b>Drop the file here</b> <span class="lbl">or click to choose it (.xlsx, .csv, or LinkedIn's data archive .zip)</span>
