@@ -579,7 +579,7 @@ async function loadAll(){
   DATA.activity=act.map(r=>({when:toDate(r["When (IST)"]),key:String(r["Key"]).trim(),status:String(r["Status"]).trim(),detail:String(r["Detail"]||"")})).filter(a=>a.when&&a.key).sort((a,b)=>b.when-a.when);
   let tw2=null;wk2.forEach(r=>{const d=toDate(r["Week of"]);if(d&&(!tw2||d>tw2))tw2=d});
   DATA.week={of:tw2,items:wk2.filter(r=>String(r["Task"]).trim()&&tw2&&+toDate(r["Week of"])===+tw2).sort((a,b)=>num(a["Order"])-num(b["Order"]))
-    .map(r=>({_row:r._row,task:String(r["Task"]),link:String(r["Link"]||""),done:yes(r["Done"])}))};
+    .map(r=>({_row:r._row,task:String(r["Task"]),link:String(r["Link"]||""),done:yes(r["Done"]),answer:String(r["Your answer"]||""),choices:String(r["Choices"]||"").split("|").map(x=>x.trim()).filter(Boolean)}))};
   DATA.links=lnk.filter(r=>String(r["Name"]).trim()&&String(r["URL"]).trim()).map(r=>({name:String(r["Name"]),url:String(r["URL"]),group:String(r["Group"]||"Other"),note:String(r["Note"]||"")}));
   DATA.folderRows={};const fl=[];fol.forEach(r=>{const f=String(r["Folder"]).trim();if(f&&!/removed/i.test(r["Status"])&&!fl.includes(f)){fl.push(f);DATA.folderRows[f]=r._row}});
   DATA.statsBox=sbx.map(r=>({when:toDate(r["Added on"]),src:String(r["Source"]||""),status:String(r["Status"]||""),done:toDate(r["Processed on"])})).filter(r=>r.when).sort((a,b)=>b.when-a.when);
@@ -1172,7 +1172,8 @@ function statusPill(a){
 }
 function weekStart(d){d=new Date(d);const k=(d.getDay()+6)%7;d.setHours(0,0,0,0);d.setDate(d.getDate()-k);return d}
 function nextMonRun(h,m){const d=new Date(TODAY);const k=(8-d.getDay())%7;d.setDate(d.getDate()+k);d.setHours(h,m,0,0);if(d<=TODAY)d.setDate(d.getDate()+7);return d.toLocaleDateString([],{weekday:"short",day:"numeric",month:"short"})}
-function thenNote(task){
+function thenNote(task,it){
+  if(it&&it.choices&&it.choices.length)return it.answer?`I act on “${esc(it.answer)}” on ${nextMonRun(10,12)}, 10:12. Sooner? Say ${"<b style=\"color:var(--ink)\">“"+esc(it.answer)+"”</b>"} in a Claude chat.`:`Pick an answer here. I act on it on ${nextMonRun(10,12)}, 10:12. Sooner? Tell me your answer in a Claude chat.`;
   const t=String(task),id=(t.match(/\bS\d-[A-Z]*\d+\b/)||[])[0],ser=(t.match(/\bS\d\b/)||[])[0];
   const q=s=>`<b style="color:var(--ink)">“${esc(s)}”</b>`;
   if(/homework/i.test(t))return `I finish the draft on ${nextMonRun(10,12)}, 10:12. Sooner? Say ${q("homework done for "+(id||"<Post ID>"))} in a Claude chat and paste your screenshots.`;
@@ -1197,7 +1198,7 @@ PAGES.week=()=>{
   </div>
   <div class="grid split mt">
    <div class="card"><div class="card-h"><div><h3 class="h2">Your checklist</h3><div class="lbl">${w.of?"Week of "+fd(w.of):"Written on Mondays at 11:47"}</div></div><span class="count">${left}</span></div>
-    ${items.length?items.map(x=>`<div class="set-row"><input type="checkbox" data-wk="${x._row}" ${x.done?"checked":""} style="width:18px;height:18px;accent-color:var(--ink)"><span class="grow"><span style="${x.done?"text-decoration:line-through;color:var(--muted)":""}">${esc(x.task)}</span>${!x.done&&thenNote(x.task)?`<div class="lbl" style="margin-top:3px">Then: ${thenNote(x.task)}</div>`:""}</span>${x.link?`<a class="btn sm" href="${esc(x.link)}" target="_blank" rel="noopener">${ICON.ext}Open</a>`:""}</div>`).join("")
+    ${items.length?items.map(x=>`<div class="set-row"><input type="checkbox" data-wk="${x._row}" ${x.done?"checked":""} style="width:18px;height:18px;accent-color:var(--ink)"><span class="grow"><span style="${x.done?"text-decoration:line-through;color:var(--muted)":""}">${esc(x.task)}</span>${x.choices.length&&!x.done?`<select data-ans="${x._row}" class="input" style="margin-top:6px;max-width:320px;padding:6px 10px;font-size:13px"><option value="">Choose…</option>${x.choices.map(c=>`<option ${c===x.answer?"selected":""}>${esc(c)}</option>`).join("")}</select>`:""}${!x.done&&thenNote(x.task,x)?`<div class="lbl" style="margin-top:3px">Then: ${thenNote(x.task,x)}</div>`:""}</span>${x.link?`<a class="btn sm" href="${esc(x.link)}" target="_blank" rel="noopener">${ICON.ext}Open</a>`:""}</div>`).join("")
       :`<div class="empty-state" style="padding:20px">Your checklist arrives Monday around 11:47, with a link next to every task.</div>`}</div>
    <div class="card"><div class="card-h"><h3 class="h2">Your part, day by day</h3></div>
     ${daily.length?`<div class="lbl" style="margin-bottom:6px">Every day: ${daily.map(esc).join(" ")}</div>`:""}
@@ -1222,6 +1223,8 @@ PAGES.week=()=>{
 };
 PAGES.week.bind=()=>{
   bindStatsDrop();bindEngage();
+  document.querySelectorAll("[data-ans]").forEach(sel=>sel.onchange=()=>{const it=DATA.week.items.find(x=>x._row===+sel.dataset.ans);if(!it)return;it.answer=sel.value;route();
+    write(setMany([[`'This week'!G${it._row}`,sel.value]]),sel.value?"Answer saved":"Answer cleared")});
   document.querySelectorAll("[data-wk]").forEach(c=>c.onchange=()=>{const it=DATA.week.items.find(x=>x._row===+c.dataset.wk);if(!it)return;it.done=c.checked;route();
     write(setMany([[`'This week'!E${it._row}`,c.checked?"TRUE":"FALSE"]]),c.checked?"Ticked off":"Unticked")});
 };
