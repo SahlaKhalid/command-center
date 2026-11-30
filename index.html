@@ -1196,8 +1196,7 @@ PAGES.week=()=>{
   <div class="grid split mt">
    <div class="card"><div class="card-h"><div><h3 class="h2">Your checklist</h3><div class="lbl">${w.of?"Week of "+fd(w.of):"Written on Mondays at 11:47"}</div></div><span class="count">${left}</span></div>
     ${items.length?items.map(x=>`<div class="set-row"><input type="checkbox" data-wk="${x._row}" ${x.done?"checked":""} style="width:18px;height:18px;accent-color:var(--ink)"><span class="grow"><span style="${x.done?"text-decoration:line-through;color:var(--muted)":""}">${esc(x.task)}</span>${!x.done&&thenNote(x.task)?`<div class="lbl" style="margin-top:3px">Then: ${thenNote(x.task)}</div>`:""}</span>${x.link?`<a class="btn sm" href="${esc(x.link)}" target="_blank" rel="noopener">${ICON.ext}Open</a>`:""}</div>`).join("")
-      :`<div class="empty-state" style="padding:20px">Your checklist arrives Monday around 11:47, with a link next to every task.</div>`}
-    <div class="lbl" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line2)">How it works: whatever you do here, I pick up at the next Monday run. Want it sooner? Tell me in a Claude chat what you did, and I'll start right away.</div></div>
+      :`<div class="empty-state" style="padding:20px">Your checklist arrives Monday around 11:47, with a link next to every task.</div>`}</div>
    <div class="card"><div class="card-h"><h3 class="h2">Your part, day by day</h3></div>
     ${daily.length?`<div class="lbl" style="margin-bottom:6px">Every day: ${daily.map(esc).join(" ")}</div>`:""}
     ${yours.map(x=>`<div class="set-row" style="align-items:flex-start${x.i===today?";background:var(--line2);margin:0 -10px;padding-left:10px;padding-right:10px;border-radius:10px":""}"><b style="width:48px;flex:none">${x.d}${x.i===today?"<div class='lbl'>today</div>":""}</b><span class="grow">${x.list.length?x.list.map(esc).join("<br>"):`<span class="lbl">Nothing needed</span>`}</span></div>`).join("")}
