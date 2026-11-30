@@ -571,8 +571,10 @@ async function loadAll(){
   DATA.trend.topics=tt.filter(r=>r["Topic"]&&(!tw||+toDate(r["Week of"])===+tw)).map(r=>({_row:r._row,heat:String(r["Heat"]||"Steady"),name:String(r["Topic"]),
     what:String(r["What's happening"]||""),tag:String(r["Source"]||r["Hashtag"]||""),fit:String(r["Your fit"]||""),hook:String(r["Suggested hook"]||""),url:String(r["Example URL"]||"")}));
 
+  // Sheets hands back times like 09:37 as a fraction of a day (0.4007); turn them back into 9:37 am
+  function hhmm(v){if(typeof v==="number"&&v>=0&&v<1){const m=Math.round(v*1440),h=Math.floor(m/60)%24,mi=m%60;return `${h%12||12}:${String(mi).padStart(2,"0")} ${h<12?"am":"pm"}`}return String(v??"")}
   // This week page: schedule, activity log, checklist, links, shared folder list
-  DATA.schedule=sch.filter(r=>String(r["Job"]).trim()).sort((a,b)=>num(a["Order"])-num(b["Order"])).map(r=>({day:String(r["Day"]),time:String(r["Time (IST)"]),job:String(r["Job"]),key:String(r["Key"]).trim(),
+  DATA.schedule=sch.filter(r=>String(r["Job"]).trim()).sort((a,b)=>num(a["Order"])-num(b["Order"])).map(r=>({day:String(r["Day"]),time:hhmm(r["Time (IST)"]),job:String(r["Job"]),key:String(r["Key"]).trim(),
     by:String(r["Runs on"]),what:String(r["What it does"]),you:String(r["Your part"])}));
   DATA.activity=act.map(r=>({when:toDate(r["When (IST)"]),key:String(r["Key"]).trim(),status:String(r["Status"]).trim(),detail:String(r["Detail"]||"")})).filter(a=>a.when&&a.key).sort((a,b)=>b.when-a.when);
   let tw2=null;wk2.forEach(r=>{const d=toDate(r["Week of"]);if(d&&(!tw2||d>tw2))tw2=d});
@@ -1227,7 +1229,7 @@ PAGES.week.bind=()=>{
 function engageLeft(){const rows=DATA.peopleRows||[],d=(TODAY.getDay()+6)%7;if(d>4)return 0;const list=rows.filter((p,i)=>i%5===d);let done=[];try{done=JSON.parse(localStorage.getItem("scc-engaged-"+isoD(TODAY))||"[]")}catch(e){}return list.filter(p=>!done.includes(p.name)).length}
 function ranThisWeek(ws){return DATA.activity.filter(a=>a.when>=ws&&/^ok$/i.test(a.status)&&a.key!=="apify-usage").length}
 function nextJob(){const now=new Date(),dn=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];let best=null;
-  DATA.schedule.filter(s=>s.key&&/\d{1,2}:\d{2}/.test(s.time)).forEach(s=>{const [h,m]=s.time.match(/(\d{1,2}):(\d{2})/).slice(1).map(Number);
+  DATA.schedule.filter(s=>s.key&&/\d{1,2}:\d{2}/.test(s.time)).forEach(s=>{let [h,m]=s.time.match(/(\d{1,2}):(\d{2})/).slice(1).map(Number);if(/pm/i.test(s.time)&&h<12)h+=12;if(/am/i.test(s.time)&&h===12)h=0;
     runsOn(s.day).forEach(i=>{const dow=(i+1)%7;for(let k=0;k<8;k++){const d=new Date(now);d.setDate(now.getDate()+k);d.setHours(h,m,0,0);if(d.getDay()===dow&&d>now){if(!best||d<best.d)best={d,s};break}}})});
   const full=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],tm=new Date(now);tm.setDate(now.getDate()+1);
   const jobName=j=>/^job radar/i.test(j)?"Job scans":j;
