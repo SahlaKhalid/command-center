@@ -1169,6 +1169,15 @@ function statusPill(a){
   return `<span class="tag2" style="background:${c[0]};color:#2A2A24" title="${esc(a.detail)}"><i style="background:${c[1]}"></i>${c[2]} ${fd(a.when)}, ${a.when.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}</span>`;
 }
 function weekStart(d){d=new Date(d);const k=(d.getDay()+6)%7;d.setHours(0,0,0,0);d.setDate(d.getDate()-k);return d}
+function nextMonRun(h,m){const d=new Date(TODAY);const k=(8-d.getDay())%7;d.setDate(d.getDate()+k);d.setHours(h,m,0,0);if(d<=TODAY)d.setDate(d.getDate()+7);return d.toLocaleDateString([],{weekday:"short",day:"numeric",month:"short"})}
+function thenNote(task){
+  const t=String(task),id=(t.match(/\bS\d-[A-Z]*\d+\b/)||[])[0],ser=(t.match(/\bS\d\b/)||[])[0];
+  const q=s=>`<b style="color:var(--ink)">“${esc(s)}”</b>`;
+  if(/homework/i.test(t))return `I finish the draft on ${nextMonRun(10,12)}, 10:12. Sooner? Say ${q("homework done for "+(id||"<Post ID>"))} in a Claude chat and paste your screenshots.`;
+  if(/approve|theme|pick one/i.test(t))return `I pick up your choice on ${nextMonRun(10,12)}, 10:12. Sooner? Say ${q((ser||"S4")+(/lab|company/i.test(t)?": <company> approved":" approved"))} in a Claude chat.`;
+  if(/stats|data archive/i.test(t))return `Added at the next Monday scan (${nextMonRun(9,37)}, 9:37). Sooner? Say ${q("add my dropped files")} in a Claude chat.`;
+  return "";
+}
 PAGES.week=()=>{
   const w=DATA.week,items=w.items,left=items.filter(x=>!x.done).length,today=(TODAY.getDay()+6)%7,ws=weekStart(TODAY);
   const ap=DATA.apify,apPct=ap?Math.min(100,ap.used/ap.limit*100):0;
@@ -1176,7 +1185,7 @@ PAGES.week=()=>{
   const yours=DAYS7.map((d,i)=>({d,i,list:DATA.schedule.filter(s=>mine(s)&&runsOn(s.day).length<7&&runsOn(s.day).includes(i)).map(s=>s.you).filter((x,j,a)=>a.indexOf(x)===j)})).filter(x=>x.i<5||x.list.length);
   const fri=DATA.schedule.filter(s=>mine(s)&&!s.key&&/fri/i.test(s.day));
   const problems=DATA.schedule.map(s=>({s,a:lastRun(s.key)})).filter(x=>x.a&&/fail/i.test(x.a.status)&&x.a.when>=ws);
-  return `<div class="head"><div><h1 class="h1">This week</h1><p class="sub">${left?`${left} thing${left===1?"":"s"} for you this week. Everything else runs on its own.`:items.length?"All done for this week. Nice.":"Nothing for you yet. Your checklist lands on Thursday around 12:30."}</p></div>
+  return `<div class="head"><div><h1 class="h1">This week</h1><p class="sub">${left?`${left} thing${left===1?"":"s"} for you this week. Everything else runs on its own.`:items.length?"All done for this week. Nice.":"Nothing for you yet. Your checklist lands on Monday around 11:47."}</p></div>
    <div class="acts">${problems.length?`<span class="pill" style="background:#F4D0D6;color:#2A2A24">${problems.length} run${problems.length===1?"":"s"} failed this week</span>`:`<span class="pill"><span class="live"></span>No failed runs this week</span>`}</div></div>
   <div class="grid g4">
    ${stat("c-pink",0,"var(--pink-d)","check","For you this week",left,"",items.length?`${items.length-left} of ${items.length} done`:"Checklist lands Monday")}
@@ -1185,9 +1194,10 @@ PAGES.week=()=>{
    ${stat("c-olive",3,"var(--olive-d)","star","Next up",nextJob().t,"",nextJob().j)}
   </div>
   <div class="grid split mt">
-   <div class="card"><div class="card-h"><div><h3 class="h2">Your checklist</h3><div class="lbl">${w.of?"Week of "+fd(w.of):"Written on Thursdays at 12:05"}</div></div><span class="count">${left}</span></div>
-    ${items.length?items.map(x=>`<div class="set-row"><input type="checkbox" data-wk="${x._row}" ${x.done?"checked":""} style="width:18px;height:18px;accent-color:var(--ink)"><span class="grow" style="${x.done?"text-decoration:line-through;color:var(--muted)":""}">${esc(x.task)}</span>${x.link?`<a class="btn sm" href="${esc(x.link)}" target="_blank" rel="noopener">${ICON.ext}Open</a>`:""}</div>`).join("")
-      :`<div class="empty-state" style="padding:20px">Your checklist arrives Thursday around 12:30, with a link next to every task.</div>`}</div>
+   <div class="card"><div class="card-h"><div><h3 class="h2">Your checklist</h3><div class="lbl">${w.of?"Week of "+fd(w.of):"Written on Mondays at 11:47"}</div></div><span class="count">${left}</span></div>
+    ${items.length?items.map(x=>`<div class="set-row"><input type="checkbox" data-wk="${x._row}" ${x.done?"checked":""} style="width:18px;height:18px;accent-color:var(--ink)"><span class="grow"><span style="${x.done?"text-decoration:line-through;color:var(--muted)":""}">${esc(x.task)}</span>${!x.done&&thenNote(x.task)?`<div class="lbl" style="margin-top:3px">Then: ${thenNote(x.task)}</div>`:""}</span>${x.link?`<a class="btn sm" href="${esc(x.link)}" target="_blank" rel="noopener">${ICON.ext}Open</a>`:""}</div>`).join("")
+      :`<div class="empty-state" style="padding:20px">Your checklist arrives Monday around 11:47, with a link next to every task.</div>`}
+    <div class="lbl" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line2)">How it works: whatever you do here, I pick up at the next Monday run. Want it sooner? Tell me in a Claude chat what you did, and I'll start right away.</div></div>
    <div class="card"><div class="card-h"><h3 class="h2">Your part, day by day</h3></div>
     ${daily.length?`<div class="lbl" style="margin-bottom:6px">Every day: ${daily.map(esc).join(" ")}</div>`:""}
     ${yours.map(x=>`<div class="set-row" style="align-items:flex-start${x.i===today?";background:var(--line2);margin:0 -10px;padding-left:10px;padding-right:10px;border-radius:10px":""}"><b style="width:48px;flex:none">${x.d}${x.i===today?"<div class='lbl'>today</div>":""}</b><span class="grow">${x.list.length?x.list.map(esc).join("<br>"):`<span class="lbl">Nothing needed</span>`}</span></div>`).join("")}
@@ -1255,7 +1265,7 @@ function statsDropCard(){
     <input type="file" id="statsFile" accept=".xlsx,.xls,.csv,.txt,.zip" style="display:none" multiple></div>
    <textarea id="statsPaste" class="input" placeholder="…or paste here, then press Send" style="width:100%;height:70px;margin-top:10px;resize:vertical"></textarea>
    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px;flex-wrap:wrap">
-    <span class="lbl">${waiting.length?`${waiting.length} drop${waiting.length===1?"":"s"} waiting. Claude adds ${waiting.length===1?"it":"them"} to your dashboard on Monday or Thursday morning.`:last?`Last added to your dashboard ${fd(last.done||last.when)}.`:"Nothing dropped yet."}</span>
+    <span class="lbl">${waiting.length?`${waiting.length} drop${waiting.length===1?"":"s"} waiting. Claude adds ${waiting.length===1?"it":"them"} to your dashboard on Monday morning (or say "add my dropped files" in a Claude chat for sooner).`:last?`Last added to your dashboard ${fd(last.done||last.when)}.`:"Nothing dropped yet."}</span>
     <button class="btn primary" id="statsSend">Send</button></div></div>`;
 }
 async function sheetText(file){
