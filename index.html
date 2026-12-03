@@ -432,7 +432,7 @@ const CONFIG={
 };
 const DAY=864e5;
 const TODAY=(()=>{const d=new Date();d.setHours(0,0,0,0);return d})();
-const SECTIONS_DEFAULT=["S1 Playbook","S2 Frameworks","S3 Lab","S4 Observatory"];
+const SECTIONS_DEFAULT=["S1 Playbook","S2 Frameworks","S3 Lab","S4 Observatory","Personal"];
 const DATA={
   dataAsOf:TODAY, postingGoalPerWeek:2, posts:[], followers:[],
   insights:{writtenOn:"",working:[],notWorking:[]},
@@ -489,7 +489,7 @@ function toDate(v){
 const num=v=>{const n=typeof v==="number"?v:parseFloat(String(v).replace(/[, ]/g,""));return isNaN(n)?0:n};
 const isoD=d=>d?d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"):"";
 const yes=v=>/^(yes|y|true|1)$/i.test(String(v).trim());
-function secFromCode(c){c=String(c||"");const m=c.match(/S\d/i);if(!m)return SECTIONS_DEFAULT[0];const code=m[0].toUpperCase();
+function secFromCode(c){c=String(c||"");if(/personal|^\s*P(-|\s|$)/i.test(c))return ST.bankSections.find(s=>/^personal/i.test(s))||"Personal";const m=c.match(/S\d/i);if(!m)return SECTIONS_DEFAULT[0];const code=m[0].toUpperCase();
   return (ST.bankSections.find(s=>s.toUpperCase().startsWith(code))||SECTIONS_DEFAULT.find(s=>s.startsWith(code))||SECTIONS_DEFAULT[0])}
 const codeFromSec=s=>{const m=String(s).match(/^S\d/i);return m?m[0].toUpperCase():s};
 function postedFromId(v){const m=String(v).match(/(\d{18,20})/);if(!m)return null;try{const d=new Date(Number(BigInt(m[1])>>22n));return d.getFullYear()>2010?d:null}catch(e){return null}}
@@ -636,6 +636,7 @@ function freshState(){return {
 }}
 let ST=freshState();
 try{const s=JSON.parse(localStorage.getItem(KEY)||"{}");UI_KEYS.forEach(k=>{if(s[k]!==undefined)ST[k]=s[k]})}catch(e){}
+try{if(!localStorage.getItem("scc-personal-added")){if(!ST.bankSections.includes("Personal"))ST.bankSections.push("Personal");localStorage.setItem("scc-personal-added","1")}}catch(e){}
 function save(){try{const o={};UI_KEYS.forEach(k=>o[k]=ST[k]);localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
 function setPalette(p){ST.palette=p==="matcha"?"matcha":"postcard";document.documentElement.dataset.palette=ST.palette;save()}
 document.documentElement.dataset.palette=ST.palette==="matcha"?"matcha":"postcard";
@@ -656,7 +657,7 @@ function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");cl
 const ph=(i,label)=>`<div class="ph phi" style="background-image:url(img/ph${Math.abs(i|0)%6}.jpg)">${label?`<span class="phl">${esc(label)}</span>`:""}</div>`;
 const domain=u=>{try{return new URL(u).hostname.replace("www.","")}catch(e){return u}};
 const STAGE_C={Idea:["#E4E0D6","#8C877B"],Researching:["#ECE1CF","#B89A6E"],Drafted:["#F4D0D6","#C9687E"],Designed:["#E0E6BF","#8FA055"],Scheduled:["#DCE6F0","#5D86AE"],Posted:["#D2DEC8","#4F6B3B"]};
-const SER_C={"S1 Playbook":"#C9687E","S2 Frameworks":"#B89A6E","S3 Lab":"#8FA055","S4 Observatory":"#5D86AE"};
+const SER_C={"S1 Playbook":"#C9687E","S2 Frameworks":"#B89A6E","S3 Lab":"#8FA055","S4 Observatory":"#5D86AE","Personal":"#9A7BB5"};
 const serDot=s=>`<span class="tag2"><i style="background:${SER_C[s]||"#999"}"></i>${esc(s)}</span>`;
 const stagePill=s=>{const c=STAGE_C[s]||STAGE_C.Idea;return `<span class="tag2" style="background:${c[0]};color:#2A2A24"><i style="background:${c[1]}"></i>${esc(s)}</span>`};
 const BLOBS=[
@@ -947,8 +948,10 @@ PAGES.saved.bind=()=>{
     document.onpaste=e=>{if(location.hash.replace("#","")!=="saved")return;const it=[...(e.clipboardData||{}).items||[]].find(i=>i.type.startsWith("image/"));if(it){e.preventDefault();take(it.getAsFile())}};
     qs.ondragover=e=>e.preventDefault();qs.ondrop=e=>{e.preventDefault();const f=[...e.dataTransfer.files].find(f=>f.type.startsWith("image/"));if(f)take(f)};}
   const qa=$("#qaAdd");if(qa)qa.onclick=()=>{
-    const url=$("#qaUrl").value.trim(),m=url.match(/linkedin\.com\/\S+/i);if(!m)return toast("Paste a LinkedIn post link first");
-    const id=(url.match(/(\d{15,})/)||[,""])[1];
+    const raw=$("#qaUrl").value.trim(),m=raw.match(/https?:\/\/(?:[\w-]+\.)?(?:linkedin\.com|lnkd\.in)\/[^\s"'<>]+/i)||raw.match(/(?:[\w-]+\.)?(?:linkedin\.com|lnkd\.in)\/[^\s"'<>]+/i);
+    if(!m)return toast("That doesn't look like a LinkedIn link. Paste the link from \u2026 > Copy link to post");
+    let url=m[0];if(!/^https?:/i.test(url))url="https://"+url;url=url.replace(/[?#].*$/,"");
+    const id=(url.match(/(?:activity|share|ugcPost)[-:](\d{15,})/i)||url.match(/(\d{15,})/)||[,""])[1];
     if(ST.saved.some(x=>(id&&String(x.url).includes(id))||x.url===url))return toast("That post is already here");
     const folder=$("#qaFolder").value,note=$("#qaNote").value.trim(),text=$("#qaText").value.trim().replace(/\s+/g," ").slice(0,280);
     const shot=window.__qaShot||"";
@@ -977,9 +980,7 @@ async function shrinkShot(blob){
 function writerList(){return DATA.substack.filter(w=>ST.writers.includes(w.writer))}
 function currentPost(w){
   const unread=w.posts.filter(p=>!ST.read.includes(p.id)); if(!unread.length) return null;
-  const cur=ST.current[w.writer]; const keep=unread.find(p=>p.id===cur);
-  if(keep) return keep; // stays until you mark it read (new posts wait their turn)
-  ST.current[w.writer]=unread[0].id; save(); return unread[0];
+  return unread[0]; // always the newest unread post; older unread ones show after you mark it read
 }
 function unreadCount(){return writerList().reduce((n,w)=>n+w.posts.filter(p=>!ST.read.includes(p.id)).length,0)}
 PAGES.substack=()=>{
@@ -1275,9 +1276,9 @@ function connectCard(){
   const open=today.filter(p=>/^not contacted$/i.test(p.status));
   const waiting=c.filter(p=>/^request sent$/i.test(p.status));
   const left=c.filter(p=>/^not contacted$/i.test(p.status)).length;
-  return `<div class="card mt"><div class="card-h"><div><h3 class="h2">Connect today</h3><div class="lbl">5 people a weekday from your Connect - People tab (${left} left). Look them up yourself, write your own note, send the request, then tap Sent.</div></div><span class="count">${open.length}</span></div>
+  return `<div class="card mt"><div class="card-h"><div><h3 class="h2">Connect today</h3><div class="lbl">5 people a weekday from your Connect - People tab (${left} left). Open their LinkedIn, write your own note, send the request, then tap Sent.</div></div><span class="count">${open.length}</span></div>
    ${today.length?today.map(p=>{const done=!/^not contacted$/i.test(p.status);return `<div class="set-row"><span class="grow" style="${done?"text-decoration:line-through;color:var(--muted)":""}"><b>${esc(p.name)}</b> <span class="lbl">${esc(p.title)}${p.company?" · "+esc(p.company):""}</span>${p.why&&!done?`<div class="lbl">${esc(p.why)}</div>`:""}</span>
-     ${done?`<span class="lbl">${esc(p.status)}</span>`:`<button class="btn sm" data-sent="${p._row}">Sent</button><button class="btn sm" data-skip="${p._row}" style="opacity:.7">Skip</button>`}</div>`}).join("")
+     ${done?`<span class="lbl">${esc(p.status)}</span>`:`${/linkedin\.com/i.test(p.url)?`<a class="btn sm" href="${esc(p.url)}" target="_blank" rel="noopener">${ICON.ext}${/\/in\//.test(p.url)?"Profile":"Find on LinkedIn"}</a>`:""}<button class="btn sm" data-sent="${p._row}">Sent</button><button class="btn sm" data-skip="${p._row}" style="opacity:.7">Skip</button>`}</div>`}).join("")
     :`<div class="empty-state" style="padding:16px">${d>4?"Weekend: no requests today.":"Everyone in Connect - People has been contacted. Add more people there."}</div>`}
    ${waiting.length?`<div class="lbl" style="margin-top:14px">Waiting for them to accept (${waiting.length}). When someone accepts, tap Accepted: they move to your Engage list.</div>
      ${waiting.map(p=>`<div class="set-row"><span class="grow">${esc(p.name)} <span class="lbl">${esc(p.company)}${p.last?" · sent "+fd(p.last):""}</span></span><button class="btn sm" data-acc="${p._row}">Accepted</button><button class="btn sm" data-noacc="${p._row}" style="opacity:.7">No reply</button></div>`).join("")}`:""}</div>`;
