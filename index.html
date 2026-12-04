@@ -555,6 +555,14 @@ async function loadAll(){
   const stageOf=s=>DATA.stages.find(x=>x.toLowerCase()===String(s).trim().toLowerCase())||(String(s).trim()?"Idea":"Idea");
   DATA.pipeline=pp.filter(r=>String(r["Post ID"]).trim()&&!/^dropped/i.test(String(r["Stage"]||"").trim())).map(r=>({id:String(r["Post ID"]),_row:r._row,title:String(r["Working title / hook"]||r["Post ID"]),
     series:String(r["Series"]||""),stage:stageOf(r["Stage"]),due:isoD(toDate(r["Planned post date"])),url:String(r["Post URL"]||"")}));
+  // Posts you logged ("I posted something") count straight away; LinkedIn numbers fill in after your next export
+  (pp||[]).filter(r=>/^posted$/i.test(String(r["Stage"]||"").trim())&&toDate(r["Posted date"])).forEach(r=>{
+    const url=String(r["Post URL"]||""),pid=(url.match(/(\d{15,})/)||[])[1],title=String(r["Working title / hook"]||r["Post ID"]).split(/\n/)[0];
+    const d=toDate(r["Posted date"]);
+    const have=DATA.posts.some(p=>(pid&&String(p.url).includes(pid))||(p.url&&p.url===url)||(p.date&&isoD(p.date)===isoD(d)&&p.title.slice(0,30)===title.slice(0,30)));
+    if(!have)DATA.posts.push({id:"L"+r._row,_row:null,title:title.length>90?title.slice(0,90)+"…":title,format:/carousel/i.test(r["Format"])?"Carousel":"Text",series:String(r["Series"]||""),date:d,
+      impressions:0,reactions:0,comments:0,reposts:0,saves:0,sends:0,url,ph:DATA.posts.length,pending:true});
+  });
   DATA.draftsPerSeries=ST.bankSections.slice(0,4).map(s=>{const it=DATA.pipeline.filter(p=>p.series===s);
     const drafted=it.filter(p=>["Drafted","Designed","Scheduled"].includes(p.stage)).length,designed=it.filter(p=>["Designed","Scheduled"].includes(p.stage)).length;
     return {s,drafted,designed,status:drafted<5?`Draft ${5-drafted} more`:designed<2?`Design ${2-designed} more`:"On track"}});
@@ -743,7 +751,7 @@ function followersAt(d){if(!DATA.followers.length)return 0;let best=DATA.followe
 function rangeStats(days){
   const cur=inRange(days),prev=inRange(days,1);
   const sum=a=>a.reduce((s,p)=>s+p.impressions,0);
-  const avgEr=a=>a.length?a.reduce((s,p)=>s+er(p),0)/a.length:0;
+  const avgEr=a=>{a=a.filter(p=>!p.pending&&p.impressions>0);return a.length?a.reduce((s,p)=>s+er(p),0)/a.length:0};
   const end=DATA.dataAsOf,start=new Date(+end-days*DAY),pstart=new Date(+start-days*DAY);
   const net=followersAt(end)-followersAt(start), pnet=followersAt(start)-followersAt(pstart);
   return {cur,prev,imp:sum(cur),pimp:sum(prev),er:avgEr(cur),per:avgEr(prev),net,pnet,total:followersAt(end)};
@@ -840,10 +848,10 @@ PAGES.overview=()=>{
   const carousels=s.cur.filter(p=>p.format==="Carousel").length;
   return `${sampleBanner()}
   <div class="head"><div><h1 class="h1">${greeting()}, Sahla</h1>
-  <p class="sub">${DATA.posts.length?`You had ${K(s.imp)} impressions across ${s.cur.length} post${s.cur.length===1?"":"s"} in the last ${r} days. Here's what's working and what to make next.`:"No LinkedIn numbers yet. They arrive after the Chrome extension's first sync."}</p></div>${rangeHead()}</div>
+  <p class="sub">${DATA.posts.length?`You had ${K(s.imp)} impressions across ${s.cur.length} post${s.cur.length===1?"":"s"} in the last ${r} days.${s.cur.some(p=>p.pending)?` ${s.cur.filter(p=>p.pending).length===1?"One post is":s.cur.filter(p=>p.pending).length+" posts are"} waiting for numbers: export your LinkedIn stats a few days after posting and drop the file on the This week page.`:" Here's what's working and what to make next."}`:"No posts yet. Log one on the This week page, then drop your LinkedIn stats export there."}</p></div>${rangeHead()}</div>
   <div class="grid g4">
    ${stat("c-pink",0,"var(--pink-d)","eye","Impressions",K(s.imp),deltaPill(s.imp,s.pimp),`vs. ${K(s.pimp)}<br>the ${r} days before`)}
-   ${stat("c-sage",1,"var(--sage-d)","heart","Avg engagement",s.cur.length?pct(s.er):"–",s.cur.length&&s.prev.length?deltaPill(s.er,s.per,"pts"):"",`vs. ${s.prev.length?pct(s.per):"–"}<br>the ${r} days before`)}
+   ${stat("c-sage",1,"var(--sage-d)","heart","Avg engagement",s.cur.some(p=>!p.pending&&p.impressions)?pct(s.er):"–",s.cur.length&&s.prev.length?deltaPill(s.er,s.per,"pts"):"",`vs. ${s.prev.length?pct(s.per):"–"}<br>the ${r} days before`)}
    ${stat("c-tan",2,"var(--tan-d)","users","Net followers",(s.net>=0?"+":"")+s.net,deltaPill(s.net,s.pnet,"abs"),`vs. +${s.pnet}<br>the ${r} days before`)}
    ${stat("c-olive",3,"var(--olive-d)","doc","Posts",s.cur.length,deltaPill(s.cur.length,s.prev.length,"abs").replace(/<\/i>(\d+)</,(m,n)=>`</i>${n} post${n==="1"?"":"s"}<`),`vs. ${s.prev.length}<br>the ${r} days before`)}
   </div>
