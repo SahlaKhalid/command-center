@@ -1219,6 +1219,7 @@ PAGES.week=()=>{
   </div>
   ${engageCard()}
   ${connectCard()}
+  ${postedCard()}
   ${statsDropCard()}
   <div class="card mt"><div class="card-h"><div><h3 class="h2">What runs on its own</h3><div class="lbl">Hover a status to see what happened. Edit the list in the Schedule tab.</div></div></div>
    <div style="overflow-x:auto"><table class="tbl" style="width:100%;border-collapse:collapse;font-size:13px">
@@ -1232,7 +1233,7 @@ PAGES.week=()=>{
    ${DATA.schedule.length?"":`<div class="empty-state">The Schedule tab in your sheet is empty.</div>`}</div>`;
 };
 PAGES.week.bind=()=>{
-  bindStatsDrop();bindEngage();bindConnect();
+  bindStatsDrop();bindEngage();bindConnect();bindPosted();
   document.querySelectorAll("[data-ans]").forEach(sel=>sel.onchange=()=>{const it=DATA.week.items.find(x=>x._row===+sel.dataset.ans);if(!it)return;it.answer=sel.value;route();
     write(setMany([[`'This week'!G${it._row}`,sel.value]]),sel.value?"Answer saved":"Answer cleared")});
   document.querySelectorAll("[data-wk]").forEach(c=>c.onchange=()=>{const it=DATA.week.items.find(x=>x._row===+c.dataset.wk);if(!it)return;it.done=c.checked;route();
@@ -1302,6 +1303,39 @@ function bindEngage(){
 /* ===================== LINKEDIN STATS DROP =====================
    Download your stats from LinkedIn (any export) and drop the file here, or paste anything you copied.
    It goes into the "Stats inbox" tab as plain text; Claude turns it into your Analytics on Monday and Thursday. */
+function postedCard(){
+  const open=(DATA.pipeline||[]).filter(p=>p.stage!=="Posted");
+  const recent=(DATA.pipeline||[]).filter(p=>p.stage==="Posted"&&p.url).slice(-3).reverse();
+  return `<div class="card mt"><div class="card-h"><div><h3 class="h2">I posted something</h3><div class="lbl">Log every post here, series or personal. It goes into your Post Pipeline tab, and your Monday checklist then reminds you to export your stats.</div></div></div>
+   <div style="display:grid;gap:10px;grid-template-columns:1fr 1fr">
+    <div class="f" style="grid-column:1/-1"><label>Link to your post</label><input class="input" id="psUrl" placeholder="Paste the link (… > Copy link to post)"></div>
+    <div class="f"><label>Which post?</label><select class="input" id="psWhich"><option value="new">A personal post (not a draft)</option>${open.map(p=>`<option value="${p._row}">${esc(p.id)}: ${esc(p.title.slice(0,60))}</option>`).join("")}</select></div>
+    <div class="f"><label>Posted on</label><input type="date" class="input" id="psDate" value="${isoD(TODAY)}"></div>
+    <div class="f" id="psTitleWrap" style="grid-column:1/-1"><label>First line (so you recognise it later)</label><input class="input" id="psTitle" placeholder="e.g. the first line of your post"></div>
+   </div>
+   <div style="margin-top:10px"><button class="btn primary" id="psAdd">${ICON.plus}Log this post</button></div>
+   ${recent.length?`<div class="lbl" style="margin-top:12px">Recently logged: ${recent.map(p=>`<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.id)}</a>`).join(", ")}</div>`:""}</div>`;
+}
+function bindPosted(){
+  const w=$("#psWhich");if(!w)return;
+  const sync=()=>{$("#psTitleWrap").style.display=w.value==="new"?"":"none"};w.onchange=sync;sync();
+  $("#psAdd").onclick=()=>{
+    const raw=$("#psUrl").value.trim(),m=raw.match(/(?:https?:\/\/)?(?:[\w-]+\.)?(?:linkedin\.com|lnkd\.in)\/[^\s"'<>]+/i);
+    if(!m)return toast("Paste the link to your LinkedIn post first");
+    let url=m[0];if(!/^https?:/i.test(url))url="https://"+url;url=url.replace(/[?#].*$/,"");
+    const date=$("#psDate").value||isoD(TODAY);
+    if(w.value==="new"){
+      const title=$("#psTitle").value.trim()||"Personal post";
+      const n=(DATA.pipeline||[]).filter(p=>/^P-E\d+/i.test(p.id)).reduce((a,p)=>Math.max(a,+(p.id.match(/\d+/)||[0])[0]),0)+1;
+      const id="P-E"+n,row=[id,"Personal","",String(n),title,"Text","","Posted","","Sahla","","","",date,url,""];
+      write(addRow("Post Pipeline",row).then(r=>{DATA.pipeline.push({id,_row:r,title,series:"Personal",stage:"Posted",due:"",url});route()}),`Logged as ${id}`);
+    }else{
+      const p=DATA.pipeline.find(x=>x._row===+w.value);if(!p)return;
+      p.stage="Posted";p.url=url;route();
+      write(setMany([[`'Post Pipeline'!H${p._row}`,"Posted"],[`'Post Pipeline'!I${p._row}`,"Export stats after a few days"],[`'Post Pipeline'!N${p._row}`,date],[`'Post Pipeline'!O${p._row}`,url]]),`${p.id} marked as posted`);
+    }
+  };
+}
 function statsDropCard(){
   const b=DATA.statsBox||[],waiting=b.filter(x=>!/added|done/i.test(x.status)),last=b.find(x=>/added|done/i.test(x.status));
   return `<div class="card mt"><div class="card-h"><div><h3 class="h2">Drop your LinkedIn files</h3><div class="lbl">Post stats: Analytics → Export. Saved posts catch-up: Settings → Data privacy → Get a copy of your data (the .zip LinkedIn emails you). Drop either here, or paste anything you copied.</div></div>
