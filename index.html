@@ -590,8 +590,18 @@ async function loadAll(){
     by:String(r["Runs on"]),what:String(r["What it does"]),you:String(r["Your part"])}));
   DATA.activity=act.map(r=>({when:toDate(r["When (IST)"]),key:String(r["Key"]).trim(),status:String(r["Status"]).trim(),detail:String(r["Detail"]||"")})).filter(a=>a.when&&a.key).sort((a,b)=>b.when-a.when);
   let tw2=null;wk2.forEach(r=>{const d=toDate(r["Week of"]);if(d&&(!tw2||d>tw2))tw2=d});
-  DATA.week={of:tw2,items:wk2.filter(r=>String(r["Task"]).trim()&&tw2&&+toDate(r["Week of"])===+tw2).sort((a,b)=>num(a["Order"])-num(b["Order"]))
-    .map(r=>({_row:r._row,task:String(r["Task"]),link:String(r["Link"]||""),done:yes(r["Done"]),answer:String(r["Your answer"]||""),choices:String(r["Choices"]||"").split("|").map(x=>x.trim()).filter(Boolean)}))};
+  // Snooze: column J "Snoozed until". A snoozed task hides until that date, then comes back (even from an earlier week);
+  // the Monday checklist run copies due ones into the new week and writes "Carried over" in J of the old row.
+  const t0=new Date(TODAY.getFullYear(),TODAY.getMonth(),TODAY.getDate());
+  const wkMap=r=>({_row:r._row,task:String(r["Task"]),link:String(r["Link"]||""),done:yes(r["Done"]),answer:String(r["Your answer"]||""),
+    choices:String(r["Choices"]||"").split("|").map(x=>x.trim()).filter(Boolean),snooze:(v=>typeof v==="number"||/^\d{4}-\d{1,2}-\d{1,2}/.test(String(v).trim())?toDate(v):null)(r["Snoozed until"]),back:false});
+  const wkAll=wk2.filter(r=>String(r["Task"]).trim()).map(r=>Object.assign(wkMap(r),{of:toDate(r["Week of"]),order:num(r["Order"])}));
+  const curW=x=>tw2&&x.of&&+x.of===+tw2;
+  const items=wkAll.filter(x=>{if(x.snooze&&x.snooze>t0)return false;if(curW(x))return true;
+      return !x.done&&x.snooze&&x.snooze<=t0}).map(x=>Object.assign(x,{back:!curW(x)}))
+    .sort((a,b)=>(a.back-b.back)||(a.order-b.order));
+  const snoozed=wkAll.filter(x=>!x.done&&x.snooze&&x.snooze>t0).sort((a,b)=>a.snooze-b.snooze);
+  DATA.week={of:tw2,items,snoozed};
   DATA.links=lnk.filter(r=>String(r["Name"]).trim()&&String(r["URL"]).trim()).map(r=>({name:String(r["Name"]),url:String(r["URL"]),group:String(r["Group"]||"Other"),note:String(r["Note"]||"")}));
   DATA.folderRows={};const fl=[];fol.forEach(r=>{const f=String(r["Folder"]).trim();if(f&&!/removed/i.test(r["Status"])&&!fl.includes(f)){fl.push(f);DATA.folderRows[f]=r._row}});
   DATA.statsBox=sbx.map(r=>({when:toDate(r["Added on"]),src:String(r["Source"]||""),status:String(r["Status"]||""),done:toDate(r["Processed on"])})).filter(r=>r.when).sort((a,b)=>b.when-a.when);
@@ -1215,8 +1225,9 @@ PAGES.week=()=>{
   </div>
   <div class="grid split mt">
    <div class="card"><div class="card-h"><div><h3 class="h2">Your checklist</h3><div class="lbl">${w.of?"Week of "+fd(w.of):"Written on Mondays at 11:47"}</div></div><span class="count">${left}</span></div>
-    ${items.length?items.map(x=>`<div class="set-row"><input type="checkbox" data-wk="${x._row}" ${x.done?"checked":""} style="width:18px;height:18px;accent-color:var(--ink)"><span class="grow"><span style="${x.done?"text-decoration:line-through;color:var(--muted)":""}">${esc(x.task)}</span>${x.choices.length&&!x.done?`<select data-ans="${x._row}" class="input" style="margin-top:6px;max-width:320px;padding:6px 10px;font-size:13px"><option value="">Choose…</option>${x.choices.map(c=>`<option ${c===x.answer?"selected":""}>${esc(c)}</option>`).join("")}</select>`:""}${!x.done&&thenNote(x.task,x)?`<div class="lbl" style="margin-top:3px">Then: ${thenNote(x.task,x)}</div>`:""}</span>${x.link?`<a class="btn sm" href="${esc(x.link)}" target="_blank" rel="noopener">${ICON.ext}Open</a>`:""}</div>`).join("")
-      :`<div class="empty-state" style="padding:20px">Your checklist arrives Monday around 11:47, with a link next to every task.</div>`}</div>
+    ${items.length?items.map(x=>`<div class="set-row"><input type="checkbox" data-wk="${x._row}" ${x.done?"checked":""} style="width:18px;height:18px;accent-color:var(--ink)"><span class="grow"><span style="${x.done?"text-decoration:line-through;color:var(--muted)":""}">${esc(x.task)}</span>${x.choices.length&&!x.done?`<select data-ans="${x._row}" class="input" style="margin-top:6px;max-width:320px;padding:6px 10px;font-size:13px"><option value="">Choose…</option>${x.choices.map(c=>`<option ${c===x.answer?"selected":""}>${esc(c)}</option>`).join("")}</select>`:""}${!x.done&&thenNote(x.task,x)?`<div class="lbl" style="margin-top:3px">Then: ${thenNote(x.task,x)}</div>`:""}${x.back?`<div class="lbl" style="margin-top:3px">Back from snooze</div>`:""}</span></span><span style="display:flex;gap:6px;flex:none">${!x.done?`<span style="position:relative;display:inline-flex"><button class="btn sm" data-snz="${x._row}" title="Hide this task until a date you pick">Snooze</button><input type="date" class="input" data-snzd="${x._row}" min="${isoD(new Date(+TODAY+DAY))}" tabindex="-1" aria-label="Snooze until" style="position:absolute;left:0;bottom:0;width:100%;height:100%;opacity:0;pointer-events:none;padding:0;border:0"></span>`:""}${x.link?`<a class="btn sm" href="${esc(x.link)}" target="_blank" rel="noopener">${ICON.ext}Open</a>`:""}</span></div>`).join("")
+      :`<div class="empty-state" style="padding:20px">Your checklist arrives Monday around 11:47, with a link next to every task.</div>`}
+    ${w.snoozed.length?`<details style="margin-top:12px"><summary class="lbl" style="cursor:pointer">Snoozed (${w.snoozed.length})</summary>${w.snoozed.map(x=>`<div class="set-row"><span class="grow">${esc(x.task)}<div class="lbl" style="margin-top:3px">Comes back ${fd(x.snooze)}</div></span><span style="display:flex;gap:6px;flex:none"><button class="btn sm" data-unsnz="${x._row}">Bring back now</button>${x.link?`<a class="btn sm" href="${esc(x.link)}" target="_blank" rel="noopener">${ICON.ext}Open</a>`:""}</span></div>`).join("")}</details>`:""}</div>
    <div class="card"><div class="card-h"><h3 class="h2">Your part, day by day</h3></div>
     ${daily.length?`<div class="lbl" style="margin-bottom:6px">Every day: ${daily.map(esc).join(" ")}</div>`:""}
     ${yours.map(x=>`<div class="set-row" style="align-items:flex-start${x.i===today?";background:var(--line2);margin:0 -10px;padding-left:10px;padding-right:10px;border-radius:10px":""}"><b style="width:48px;flex:none">${x.d}${x.i===today?"<div class='lbl'>today</div>":""}</b><span class="grow">${x.list.length?x.list.map(esc).join("<br>"):`<span class="lbl">Nothing needed</span>`}</span></div>`).join("")}
@@ -1244,6 +1255,15 @@ PAGES.week.bind=()=>{
   bindStatsDrop();bindEngage();bindConnect();bindPosted();
   document.querySelectorAll("[data-ans]").forEach(sel=>sel.onchange=()=>{const it=DATA.week.items.find(x=>x._row===+sel.dataset.ans);if(!it)return;it.answer=sel.value;route();
     write(setMany([[`'This week'!G${it._row}`,sel.value]]),sel.value?"Answer saved":"Answer cleared")});
+  const snoozeTo=(row,d)=>{const it=DATA.week.items.find(x=>x._row===row);if(!it||!d)return;const v=isoD(d);
+    write(setMany([[`'This week'!J1`,"Snoozed until"],[`'This week'!J${row}`,v]]),"Snoozed until "+fd(d));
+    DATA.week.items=DATA.week.items.filter(x=>x._row!==row);it.snooze=d;DATA.week.snoozed.push(it);DATA.week.snoozed.sort((a,b)=>a.snooze-b.snooze);route()};
+  document.querySelectorAll("[data-snz]").forEach(b=>b.onclick=()=>{const i=document.querySelector(`[data-snzd="${b.dataset.snz}"]`);if(!i)return;
+    try{if(i.showPicker){i.showPicker();return}}catch(e){}i.style.cssText="position:absolute;right:0;top:110%;z-index:5;padding:5px 8px;font-size:13px;width:160px";i.focus()});
+  document.querySelectorAll("[data-snzd]").forEach(i=>i.onchange=()=>{const d=toDate(i.value);if(d)snoozeTo(+i.dataset.snzd,d)});
+  document.querySelectorAll("[data-unsnz]").forEach(b=>b.onclick=()=>{const row=+b.dataset.unsnz;const it=DATA.week.snoozed.find(x=>x._row===row);if(!it)return;
+    write(setMany([[`'This week'!J${row}`,isoD(TODAY)]]),"Back on your list");
+    DATA.week.snoozed=DATA.week.snoozed.filter(x=>x._row!==row);it.snooze=null;it.back=true;DATA.week.items.push(it);route()});
   document.querySelectorAll("[data-wk]").forEach(c=>c.onchange=()=>{const it=DATA.week.items.find(x=>x._row===+c.dataset.wk);if(!it)return;it.done=c.checked;route();
     write(setMany([[`'This week'!E${it._row}`,c.checked?"TRUE":"FALSE"]]),c.checked?"Ticked off":"Unticked")});
 };
