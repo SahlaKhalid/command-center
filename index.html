@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sahla's Command Center</title>
+<title>Command Center</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Space+Grotesk:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -380,6 +380,12 @@ html[data-palette="matcha"]{--bg: #FDFCFA; --panel: #FDFCFA; --card: #FDFCFA; --
   <div class="box">
     <h2 class="h1" style="font-size:36px;margin:0;text-align:center">Welcome back</h2>
     <button class="gbtn" id="gsign"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Sign in with Google</button>
+    <div id="setupBox" style="display:none;margin-top:14px">
+      <label class="lbl" for="setupSheet">Your Google Sheet link (only needed once on this browser)</label>
+      <input class="input" id="setupSheet" placeholder="https://docs.google.com/spreadsheets/d/…" style="width:100%;margin:6px 0 10px">
+      <label class="lbl" for="setupName">Your first name (for the greeting, optional)</label>
+      <input class="input" id="setupName" placeholder="First name" style="width:100%;margin-top:6px">
+    </div>
     <label class="keep"><input type="checkbox" id="keep" checked> Keep me signed in</label>
     <p class="lbl" id="loginMsg" style="text-align:center;margin:12px 0 0;min-height:0"></p>
     <a class="trouble" href="https://accounts.google.com/signin/recovery" target="_blank" rel="noopener">Trouble signing in?</a>
@@ -410,7 +416,7 @@ html[data-palette="matcha"]{--bg: #FDFCFA; --panel: #FDFCFA; --card: #FDFCFA; --
         <button class="iconbtn" id="bell" title="Notifications"><svg class="i" viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="dot" id="belldot"></span></button>
         <div class="dropdown" id="notes"></div>
       </div>
-      <div class="me">S</div>
+      <div class="me" id="meInit">•</div>
     </div>
     <div id="page"></div>
   </main>
@@ -420,16 +426,13 @@ html[data-palette="matcha"]{--bg: #FDFCFA; --panel: #FDFCFA; --card: #FDFCFA; --
 <div class="toast" id="toast"></div>
 
 <script>
-/* =====================================================================
-   LIVE DATA
-   Nothing personal lives in this file. After you sign in with Google,
-   the site reads your "LinkedIn Post Tracker" sheet and fills DATA.
-   ===================================================================== */
+let SAVED_SHEET="",MYNAME="";try{SAVED_SHEET=localStorage.getItem("scc-sheet")||"";MYNAME=localStorage.getItem("scc-name")||""}catch(e){}
 const CONFIG={
   clientId:"1023197034381-evoc22b2t9lkd2qtuuuishu1vk37enas.apps.googleusercontent.com",
-  sheetId:"1a0ye79pwT1fn2bz7fJXFUyHdEg4Ygycfk4FU3P3OWfw",
+  sheetId:SAVED_SHEET,
   scope:"https://www.googleapis.com/auth/spreadsheets"
 };
+const sheetIdFrom=v=>{v=String(v||"").trim();const m=v.match(/\/d\/([A-Za-z0-9_-]{20,})/);return m?m[1]:(/^[A-Za-z0-9_-]{20,}$/.test(v)?v:"")};
 const DAY=864e5;
 const TODAY=(()=>{const d=new Date();d.setHours(0,0,0,0);return d})();
 const SECTIONS_DEFAULT=["S1 Playbook","S2 Frameworks","S3 Lab","S4 Observatory","Personal"];
@@ -452,6 +455,7 @@ function saveToken(){try{localStorage.removeItem("scc-tok");sessionStorage.remov
 function tokenValid(){return TOKEN&&TOKEN.exp>Date.now()+60000}
 const qe=s=>encodeURIComponent(s);
 async function api(path,opts={}){
+  if(!CONFIG.sheetId){showLogin("One-time setup: paste your sheet link, then sign in.");throw new Error("auth")}
   if(!tokenValid()){showLogin(KEEP?"Google signs you out after an hour. One click and you're back.":"");throw new Error("auth")}
   const r=await fetch("https://sheets.googleapis.com/v4/spreadsheets/"+CONFIG.sheetId+path,
     Object.assign({},opts,{headers:{"Authorization":"Bearer "+TOKEN.t,"Content-Type":"application/json"}}));
@@ -650,7 +654,7 @@ function freshState(){return {
   range:30, theme:"light", calView:"month", calMonth:[TODAY.getFullYear(),TODAY.getMonth()], openFolder:null, bannerOff:true,
   folders:DATA.savedFolders.slice(), saved:[], read:[], current:{}, bank:[], bankSections:SECTIONS_DEFAULT.slice(),
   pipeline:[], hashtags:[], paused:[], opened:[], synced:"not yet", topSort:"impressions", bdSort:"impressions",
-  writers:[], palette:"postcard", sheetLink:"https://docs.google.com/spreadsheets/d/"+CONFIG.sheetId+"/edit"
+  writers:[], palette:"postcard", sheetLink:CONFIG.sheetId?"https://docs.google.com/spreadsheets/d/"+CONFIG.sheetId+"/edit":""
 }}
 let ST=freshState();
 try{const s=JSON.parse(localStorage.getItem(KEY)||"{}");UI_KEYS.forEach(k=>{if(s[k]!==undefined)ST[k]=s[k]})}catch(e){}
@@ -857,7 +861,7 @@ PAGES.overview=()=>{
   const top=sortPosts(s.cur,"impressions")[0], saved=sortPosts(s.cur,"impressions").sort((a,b)=>b.saves-a.saves)[0], best=sortPosts(s.cur,"er")[0];
   const carousels=s.cur.filter(p=>p.format==="Carousel").length;
   return `${sampleBanner()}
-  <div class="head"><div><h1 class="h1">${greeting()}, Sahla</h1>
+  <div class="head"><div><h1 class="h1">${greeting()}${MYNAME?", "+esc(MYNAME):""}</h1>
   <p class="sub">${DATA.posts.length?`You had ${K(s.imp)} impressions across ${s.cur.length} post${s.cur.length===1?"":"s"} in the last ${r} days.${s.cur.some(p=>p.pending)?` ${s.cur.filter(p=>p.pending).length===1?"One post is":s.cur.filter(p=>p.pending).length+" posts are"} waiting for numbers: export your LinkedIn stats a few days after posting and drop the file on the This week page.`:" Here's what's working and what to make next."}`:"No posts yet. Log one on the This week page, then drop your LinkedIn stats export there."}</p></div>${rangeHead()}</div>
   <div class="grid g4">
    ${stat("c-pink",0,"var(--pink-d)","eye","Impressions",K(s.imp),deltaPill(s.imp,s.pimp),`vs. ${K(s.pimp)}<br>the ${r} days before`)}
@@ -1355,7 +1359,7 @@ function bindPosted(){
     if(w.value==="new"){
       const title=$("#psTitle").value.trim()||"Personal post";
       const n=(DATA.pipeline||[]).filter(p=>/^P-E\d+/i.test(p.id)).reduce((a,p)=>Math.max(a,+(p.id.match(/\d+/)||[0])[0]),0)+1;
-      const id="P-E"+n,row=[id,"Personal","",String(n),title,"Text","","Posted","","Sahla","","","",date,url,""];
+      const id="P-E"+n,row=[id,"Personal","",String(n),title,"Text","","Posted","",MYNAME||"Me","","","",date,url,""];
       write(addRow("Post Pipeline",row).then(r=>{DATA.pipeline.push({id,_row:r,title,series:"Personal",stage:"Posted",due:"",url});route()}),`Logged as ${id}`);
     }else{
       const p=DATA.pipeline.find(x=>x._row===+w.value);if(!p)return;
@@ -1500,12 +1504,13 @@ document.addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLower
 function route(){
   const p=(location.hash.slice(1)||"overview");const page=PAGES[p]?p:"overview";
   $("#page").innerHTML=PAGES[page]();PAGES[page].bind&&PAGES[page].bind();renderNav(page);
-  document.title=(page==="overview"?"":({week:"This week",breakdown:"Breakdown",saved:"Saved posts",substack:"Substack",bank:"Content bank",calendar:"Content calendar",trending:"Trending topics",settings:"Settings"}[page]+" · "))+"Sahla's Command Center";
+  document.title=(page==="overview"?"":({week:"This week",breakdown:"Breakdown",saved:"Saved posts",substack:"Substack",bank:"Content bank",calendar:"Content calendar",trending:"Trending topics",settings:"Settings"}[page]+" · "))+"Command Center";
 }
 window.addEventListener("hashchange",()=>{if(!LOADED)return;route();window.scrollTo(0,0)});
 ST.theme="light";document.documentElement.dataset.theme="light";
 let LOADED=false;
-function showLogin(msg){$("#login").style.display="grid";$("#loginMsg").textContent=msg||"";$("#keep").checked=KEEP}
+try{if(MYNAME)document.getElementById("meInit").textContent=MYNAME[0].toUpperCase()}catch(e){}
+function showLogin(msg){$("#login").style.display="grid";$("#loginMsg").textContent=msg||"";$("#keep").checked=KEEP;$("#setupBox").style.display=CONFIG.sheetId?"none":"block"}
 function hideLogin(){$("#login").style.display="none"}
 async function boot(){
   $("#page").innerHTML=`<div class="empty-state" style="margin-top:80px">Loading your sheet…</div>`;hideLogin();
@@ -1527,11 +1532,15 @@ function initGoogle(){
     if(resp.error||!resp.access_token){showLogin("Sign-in didn't finish. Try again.");return}
     TOKEN={t:resp.access_token,exp:Date.now()+(resp.expires_in||3600)*1000};saveToken();
     if(LOADED&&$("#login").style.display==="none")return; // quiet refresh while you work
+    if(!CONFIG.sheetId){showLogin("Paste your Google Sheet link first.");return}
     boot();
   }});
   return true;
 }
 $("#gsign").onclick=()=>{KEEP=$("#keep").checked;try{localStorage.setItem("scc-keep",KEEP?"1":"0")}catch(e){}
+  if(!CONFIG.sheetId){const id=sheetIdFrom($("#setupSheet").value);if(!id){showLogin("Paste your Google Sheet link first.");return}
+    CONFIG.sheetId=id;ST.sheetLink="https://docs.google.com/spreadsheets/d/"+id+"/edit";MYNAME=$("#setupName").value.trim();
+    try{localStorage.setItem("scc-sheet",id);if(MYNAME)localStorage.setItem("scc-name",MYNAME)}catch(e){}}
   if(!initGoogle()){showLogin("Google sign-in is still loading. Try again in a second.");return}tokenClient.requestAccessToken({prompt:""})};
 // Keep me signed in: Google tokens last an hour, so renew quietly on your next click once it's close to expiring
 document.addEventListener("click",e=>{if(!KEEP||!LOADED||!TOKEN||e.target.closest("#login"))return;
@@ -1544,7 +1553,7 @@ $("#signout").onclick=e=>{e.preventDefault();
 document.addEventListener("click",e=>{const el=e.target.closest("[data-url]");if(el&&el.dataset.url&&!e.target.closest("a,button,select,textarea,input"))window.open(el.dataset.url,"_blank","noopener")});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.closest){const el=e.target.closest("[data-url]");if(el&&el.dataset.url)window.open(el.dataset.url,"_blank","noopener")}});
 window.addEventListener("load",initGoogle);
-if(tokenValid())boot();else showLogin();
+if(tokenValid()&&CONFIG.sheetId)boot();else showLogin(CONFIG.sheetId?"":"One-time setup: paste your sheet link, then sign in.");
 </script>
 </body>
 </html>
