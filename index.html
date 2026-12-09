@@ -370,6 +370,7 @@ body.gridbg .main{background-image:linear-gradient(var(--gridc) 1px,transparent 
 html[data-palette="postcard"]{--bg: #FDFCFA; --panel: #FDFCFA; --card: #FDFCFA; --line: color-mix(in srgb, #2A2827 16%, transparent); --line2: color-mix(in srgb, #2A2827 8%, #FDFCFA); --gridc: color-mix(in srgb, #2A2827 5%, transparent); --ink: #2A2827; --ink2: #2A2827; --muted: color-mix(in srgb, #2A2827 62%, transparent); --side: #262524; --side-ink: #FDFCFA; --side-muted: color-mix(in srgb, #FDFCFA 62%, transparent); --side-line: color-mix(in srgb, #FDFCFA 18%, transparent); --active: #FDDAE0; --active-ink: #2A2827; --pink: #FDDAE0; --pink-d: #FDDAE0; --on1: #2A2827; --sage: #D3ECF0; --sage-d: #D3ECF0; --on2: #2A2827; --tan: #D2E1B7; --tan-d: #D2E1B7; --on3: #2A2827; --olive: #FEF4B3; --olive-d: #FEF4B3; --on4: #2A2827; --badge: #FDDAE0; --badge-ink: #2A2827; --blueish: #D3ECF0; --green: #262524; --green-ink: #FDFCFA; --red: #393736;}
 html[data-palette="matcha"]{--bg: #FDFCFA; --panel: #FDFCFA; --card: #FDFCFA; --line: color-mix(in srgb, #03261F 16%, transparent); --line2: color-mix(in srgb, #03261F 8%, #FDFCFA); --gridc: color-mix(in srgb, #03261F 5%, transparent); --ink: #03261F; --ink2: #03261F; --muted: color-mix(in srgb, #03261F 62%, transparent); --side: #03261F; --side-ink: #FDFCFA; --side-muted: color-mix(in srgb, #FDFCFA 62%, transparent); --side-line: color-mix(in srgb, #FDFCFA 18%, transparent); --active: #89C9C9; --active-ink: #03261F; --pink: #89C9C9; --pink-d: #89C9C9; --on1: #03261F; --sage: #DBFC93; --sage-d: #DBFC93; --on2: #03261F; --tan: #03261F; --tan-d: #03261F; --on3: #FDFCFA; --olive: #89C9C9; --olive-d: #89C9C9; --on4: #03261F; --badge: #89C9C9; --badge-ink: #03261F; --blueish: #89C9C9; --green: #03261F; --green-ink: #FDFCFA; --red: #03261F;}
 .ph.phi{background-size:cover;background-position:center;background-color:var(--pink)}
+.okpill{display:inline-block;background:#e7f6ec;color:#1d7a3e;border:1px solid #b9e3c7;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:600}
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -1335,6 +1336,7 @@ function bindEngage(){
 /* ===================== LINKEDIN STATS DROP =====================
    Download your stats from LinkedIn (any export) and drop the file here, or paste anything you copied.
    It goes into the "Stats inbox" tab as plain text; Claude turns it into your Analytics on Monday and Thursday. */
+let LASTLOG=null,LASTSTATS=null;
 function postedCard(){
   const open=(DATA.pipeline||[]).filter(p=>p.stage!=="Posted");
   const recent=(DATA.pipeline||[]).filter(p=>p.stage==="Posted"&&p.url).slice(-3).reverse();
@@ -1345,7 +1347,8 @@ function postedCard(){
     <div class="f"><label>Posted on</label><input type="date" class="input" id="psDate" value="${isoD(TODAY)}"></div>
     <div class="f" id="psTitleWrap" style="grid-column:1/-1"><label>First line (so you recognise it later)</label><input class="input" id="psTitle" placeholder="e.g. the first line of your post"></div>
    </div>
-   <div style="margin-top:10px"><button class="btn primary" id="psAdd">${ICON.plus}Log this post</button></div>
+   <div style="margin-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button class="btn primary" id="psAdd">${ICON.plus}Log this post</button>
+    ${LASTLOG?`<span class="okpill">✓ Logged ${esc(LASTLOG.id)}${LASTLOG.title?`: ${esc(LASTLOG.title.slice(0,50))}`:""}. All done, no need to log it again.</span>`:""}</div>
    ${recent.length?`<div class="lbl" style="margin-top:12px">Recently logged: ${recent.map(p=>`<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.id)}</a>`).join(", ")}</div>`:""}</div>`;
 }
 function bindPosted(){
@@ -1356,14 +1359,18 @@ function bindPosted(){
     if(!m)return toast("Paste the link to your LinkedIn post first");
     let url=m[0];if(!/^https?:/i.test(url))url="https://"+url;url=url.replace(/[?#].*$/,"");
     const date=$("#psDate").value||isoD(TODAY);
+    const norm=u=>String(u||"").replace(/[?#].*$/,"").replace(/\/+$/,"").toLowerCase();
+    const dup=(DATA.pipeline||[]).find(x=>x.url&&norm(x.url)===norm(url));
+    if(dup){LASTLOG=null;return toast(`Already logged as ${dup.id} (${dup.title.slice(0,40)}). Nothing added.`)}
+    const btn=$("#psAdd");btn.disabled=true;btn.textContent="Logging…";
     if(w.value==="new"){
       const title=$("#psTitle").value.trim()||"Personal post";
       const n=(DATA.pipeline||[]).filter(p=>/^P-E\d+/i.test(p.id)).reduce((a,p)=>Math.max(a,+(p.id.match(/\d+/)||[0])[0]),0)+1;
       const id="P-E"+n,row=[id,"Personal","",String(n),title,"Text","","Posted","",MYNAME||"Me","","","",date,url,""];
-      write(addRow("Post Pipeline",row).then(r=>{DATA.pipeline.push({id,_row:r,title,series:"Personal",stage:"Posted",due:"",url});route()}),`Logged as ${id}`);
+      write(addRow("Post Pipeline",row).then(r=>{DATA.pipeline.push({id,_row:r,title,series:"Personal",stage:"Posted",due:"",url});LASTLOG={id,title};route()}),`Logged as ${id}`);
     }else{
       const p=DATA.pipeline.find(x=>x._row===+w.value);if(!p)return;
-      p.stage="Posted";p.url=url;route();
+      p.stage="Posted";p.url=url;LASTLOG={id:p.id,title:p.title};route();
       write(setMany([[`'Post Pipeline'!H${p._row}`,"Posted"],[`'Post Pipeline'!I${p._row}`,"Export stats after a few days"],[`'Post Pipeline'!N${p._row}`,date],[`'Post Pipeline'!O${p._row}`,url]]),`${p.id} marked as posted`);
     }
   };
@@ -1373,12 +1380,14 @@ function statsDropCard(){
   return `<div class="card mt"><div class="card-h"><div><h3 class="h2">Drop your LinkedIn files</h3><div class="lbl">Post stats: Analytics → Export. Saved posts catch-up: Settings → Data privacy → Get a copy of your data (the .zip LinkedIn emails you). Drop either here, or paste anything you copied.</div></div>
    <a class="btn sm" href="https://www.linkedin.com/analytics/creator/content/" target="_blank" rel="noopener">${ICON.ext}Open LinkedIn analytics</a></div>
    <div id="statsDrop" style="border:1.5px dashed var(--line);border-radius:14px;padding:22px;text-align:center;cursor:pointer">
-    <b>Drop the file here</b> <span class="lbl">or click to choose it (.xlsx, .csv, or LinkedIn's data archive .zip)</span>
+    <b>Drop the file here</b> <span class="lbl">or click to choose it (.xlsx, .csv, or LinkedIn's data archive .zip). Files send the moment you drop them, no need to press Send.</span>
+    ${LASTSTATS?`<div style="margin-top:8px"><span class="okpill">✓ Sent: ${esc(LASTSTATS.src)}, ${esc(LASTSTATS.at)}. You're done.</span></div>`:""}
     <input type="file" id="statsFile" accept=".xlsx,.xls,.csv,.txt,.zip" style="display:none" multiple></div>
-   <textarea id="statsPaste" class="input" placeholder="…or paste here, then press Send" style="width:100%;height:70px;margin-top:10px;resize:vertical"></textarea>
+   <textarea id="statsPaste" class="input" placeholder="…or paste text here, then press Send (Send is only for pasted text)" style="width:100%;height:70px;margin-top:10px;resize:vertical"></textarea>
    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px;flex-wrap:wrap">
     <span class="lbl">${waiting.length?`${waiting.length} drop${waiting.length===1?"":"s"} waiting. Claude adds ${waiting.length===1?"it":"them"} to your dashboard on Monday morning (or say "add my dropped files" in a Claude chat for sooner).`:last?`Last added to your dashboard ${fd(last.done||last.when)}.`:"Nothing dropped yet."}</span>
-    <button class="btn primary" id="statsSend">Send</button></div></div>`;
+    <button class="btn primary" id="statsSend">Send</button></div>
+   ${b.length?`<div style="margin-top:12px"><div class="lbl" style="margin-bottom:4px">Recent drops</div>${b.filter((x,i,a)=>a.findIndex(y=>y.src===x.src&&isoD(y.when)===isoD(x.when))===i).slice(0,4).map(x=>`<div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:3px 0"><span>${esc(x.src||"Drop")} · ${fd(x.when)}</span>${/added|done/i.test(x.status)?`<span class="okpill">✓ Added to dashboard</span>`:`<span class="lbl">✓ Received, waiting for Claude</span>`}</div>`).join("")}</div>`:""}</div>`;
 }
 async function sheetText(file){
   if(/\.(csv|txt)$/i.test(file.name))return [{part:file.name,text:await file.text()}];
@@ -1397,8 +1406,10 @@ async function sendStats(parts,source){
   const today=isoD(TODAY),rows=[];
   parts.forEach(p=>{for(let i=0;i<p.text.length;i+=40000)rows.push([today,source,p.part+(p.text.length>40000?` (${i/40000+1})`:""),p.text.slice(i,i+40000),"New",""])});
   if(!rows.length)return toast("That looked empty");
+  if((DATA.statsBox||[]).some(x=>x.src===source&&source!=="Pasted"&&isoD(new Date(x.when))===today)&&!confirm(`You already sent ${source} today. Send it again?`))return;
   const r=await addRow("Stats inbox",rows[0]);for(const x of rows.slice(1))await addRow("Stats inbox",x);
-  (DATA.statsBox=DATA.statsBox||[]).unshift({when:new Date(),src:source,status:"New"});route();
+  (DATA.statsBox=DATA.statsBox||[]).unshift({when:new Date(),src:source,status:"New"});
+  LASTSTATS={src:source,at:new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})};route();
   toast("Got it. Claude adds it to your dashboard on Monday or Thursday morning.");
 }
 function bindStatsDrop(){
