@@ -2,7 +2,10 @@
 <html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Command Center">
+<link rel="apple-touch-icon" href="img/icon-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2A2A24">
 <title>Command Center</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -375,17 +378,35 @@ html[data-palette="matcha"]{--bg: #FDFCFA; --panel: #FDFCFA; --card: #FDFCFA; --
 /* ----- Plan page ----- */
 .pl-wrap{display:grid;grid-template-columns:minmax(0,1fr) 540px;gap:20px;align-items:start}
 @media(max-width:1250px){.pl-wrap{grid-template-columns:1fr}.pl-cal{position:static!important}}
-.pl-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}
-.pl-fil{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-.pl-fil button{border:1px dashed var(--line);background:transparent;border-radius:999px;padding:4px 11px;font-size:12px;color:var(--muted)}
+.wk-note{flex-basis:100%;margin:6px 0 2px 30px}.wk-note textarea{width:100%;min-height:34px;resize:vertical;font-size:12.5px;font-family:var(--side-font);border-radius:10px;padding:7px 10px}
+.set-row:has(.wk-note){flex-wrap:wrap}
+.pl-tabs{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:4px 0 12px;font-family:var(--side-font)}
+.pl-tg{display:flex;gap:6px;flex-wrap:wrap}
+.pl-tabs button{font-family:var(--side-font);font-size:13.5px;font-weight:600;border:0;background:none;color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;gap:7px;text-transform:none;letter-spacing:0}
+.pl-tabs .n{font-size:11.5px;font-weight:700;border-radius:999px;padding:1px 7px;background:var(--line2);color:var(--ink2)}
+/* A: underline tabs */
+.pl-tabs.v-a{border-bottom:1px solid var(--line);gap:0}.pl-tabs.v-a .pl-tg{gap:18px}
+.pl-tabs.v-a button{padding:10px 2px;border-bottom:2px solid transparent;margin-bottom:-1px}.pl-tabs.v-a button.on{color:var(--ink);border-bottom-color:var(--ink)}
+.pl-tabs.v-a .pl-tg2 button{font-size:12.5px}
+/* B: separate pills */
+.pl-tabs.v-b button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;color:var(--ink2)}
+.pl-tabs.v-b button.on{background:var(--ink);border-color:var(--ink);color:var(--card)}.pl-tabs.v-b button.on .n{background:rgba(255,255,255,.2);color:var(--card)}
+.pl-tabs.v-b{flex-direction:column;align-items:flex-start;gap:8px}.pl-tabs.v-b .pl-tg{flex-wrap:wrap;gap:6px}.pl-tabs.v-b button{padding:7px 11px;font-size:13px;white-space:nowrap}.pl-tabs.v-b .pl-tg2 button{border-style:dashed}
+/* C: two segmented groups */
+.pl-tabs.v-c .pl-tg{background:var(--line2);border-radius:14px;padding:4px;gap:2px}
+.pl-tabs.v-c button{border-radius:10px;padding:8px 13px}.pl-tabs.v-c button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.pl-tabs.v-c .pl-tg2{background:transparent;border:1px dashed var(--line)}
+.pl-fil{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;font-family:var(--side-font)}
+.pl-fil button{font-family:var(--side-font);font-weight:600;border:1px dashed var(--line);background:transparent;border-radius:999px;padding:4px 11px;font-size:12px;color:var(--muted)}
 .pl-fil button.on{border-style:solid;border-color:var(--ink);color:var(--ink)}
-.pl-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px;cursor:grab}
+.pl-card{font-family:var(--side-font);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px;cursor:grab}
+.pl-card{transition:box-shadow .3s}.pl-card.pl-flash{box-shadow:0 0 0 3px #C9687E}
 .pl-card.c-keep{border-color:#b9e3c7}.pl-card.c-unsure{border-color:#ecd39c;background:color-mix(in srgb,#fff6e0 60%,var(--card))}.pl-card.c-delete{opacity:.6;background:color-mix(in srgb,#fbe9ec 60%,var(--card))}
 .pl-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .pl-chip{font-size:11px;padding:2px 9px;border-radius:999px;background:var(--line2);color:var(--ink2);font-weight:600;display:inline-flex;gap:6px;align-items:center}
 .pl-chip i{width:7px;height:7px;border-radius:50%;display:inline-block}
-.pl-title{font-weight:600;margin:8px 0 4px;line-height:1.35}
-.pl-sum{color:var(--ink2);line-height:1.45;font-size:13px}
+.pl-title{font-family:var(--serif);font-weight:500;font-size:17px;margin:10px 0 5px;line-height:1.3;letter-spacing:-.005em}
+.pl-sum{color:var(--ink2);line-height:1.55;font-size:13.5px}
 .pl-acts{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;align-items:center}
 .pl-b{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;font-size:12px;color:var(--ink);text-decoration:none;display:inline-flex;gap:6px;align-items:center;cursor:pointer}
 .pl-b.keep.on{background:#2F7D4A;border-color:#2F7D4A;color:#fff}.pl-b.unsure.on{background:#B7791F;border-color:#B7791F;color:#fff}.pl-b.delete.on{background:#B4434F;border-color:#B4434F;color:#fff}
@@ -394,21 +415,43 @@ html[data-palette="matcha"]{--bg: #FDFCFA; --panel: #FDFCFA; --card: #FDFCFA; --
 .pl-reply{margin-top:6px;font-size:12.5px;line-height:1.45;background:var(--line2);border-radius:10px;padding:7px 10px;color:var(--ink2)}
 .pl-saved{font-size:11.5px;color:var(--muted)}
 .pl-planned{font-size:12px;font-weight:600;color:#2F7D4A}
-.pl-cal{position:sticky;top:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.pl-cal{font-family:var(--cal-font,var(--side-font));position:sticky;top:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
 .pl-calh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
-.pl-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.pl-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;border-top:1px solid var(--line2)}
 .pl-dow{font-size:11px;color:var(--muted);text-align:center;padding:2px 0;font-weight:600}
-.pl-day{min-height:84px;border:1px solid var(--line);border-radius:10px;padding:4px;background:var(--card)}
-.pl-day.past{background:var(--line2)}.pl-day.today{border-color:var(--ink)}.pl-day.over{outline:2px solid #C9687E}
-.pl-dn{font-size:11px;color:var(--muted);font-weight:600}
-.pl-ev{font-size:10.5px;line-height:1.25;border-radius:6px;padding:3px 4px;margin-top:3px;cursor:grab;display:flex;gap:3px;justify-content:space-between;border-left:3px solid;color:#2A2A24}
+.pl-day{min-height:76px;border-bottom:1px solid var(--line2);padding:6px 4px 8px;background:transparent;transition:background .15s}.pl-day:hover{background:var(--line2)}
+.pl-day.past .pl-dn{opacity:.45}.pl-day.today .pl-dn{background:var(--ink);color:var(--card);border-radius:999px;padding:1px 7px}.pl-day.over{background:color-mix(in srgb,#C9687E 18%,transparent)}
+.pl-dn{font-size:11.5px;color:var(--ink2);font-weight:600;display:inline-block;margin:0 0 4px 2px}
+.pl-ev{font-size:10.5px;line-height:1.3;border-radius:6px;padding:3px 5px;margin-top:3px;cursor:pointer;cursor:grab;display:flex;gap:3px;justify-content:space-between;border-left:3px solid;color:#2A2A24}
 .pl-ev.posted{cursor:default}
-.pl-ev>span:first-child{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pl-ev>span:first-child{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:break-word;hyphens:auto}.pl-more{font-size:10.5px;color:var(--muted);margin:3px 0 0 4px}
 .pl-ev .x{cursor:pointer;opacity:.6;padding:0 2px}
 .pl-tok{display:inline-block;border:1px dashed #9A7BB5;color:#7a5c96;border-radius:999px;padding:4px 11px;font-size:12px;cursor:grab;background:var(--card)}
 .pl-legend{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.pl-legend .pl-ev{margin:0;cursor:default}
 .pl-mix{font-size:12px;color:var(--ink2);margin:4px 0 8px;line-height:1.45}
 .pl-foot{margin-top:12px;font-size:12px;color:var(--muted);line-height:1.45}
+
+.shotzone{border:1.5px dashed var(--line);border-radius:12px;padding:12px;display:flex;gap:12px;align-items:center;cursor:text;background:color-mix(in srgb,var(--pink) 35%,transparent)}
+.shotprev{width:72px;height:72px;border-radius:8px;background:var(--line2);flex:none;background-size:cover;background-position:top}
+.ic .clamp{font-family:var(--side-font)}
+/* ----- phone ----- */
+.mbar{display:none}
+@media(max-width:760px){
+ .app{grid-template-columns:1fr;padding:8px 8px 84px;gap:8px}.side{display:none}.side.open{display:flex;position:fixed;inset:8px 8px 84px;z-index:60;height:auto}
+ .main{padding:14px 14px 28px;border-radius:18px}.top{flex-wrap:wrap;gap:8px}.top .search,.top kbd{display:none}
+ .h1{font-size:32px}.head{flex-direction:column;align-items:flex-start;gap:10px}.acts{flex-wrap:wrap}
+ .g2,.grid.split,.pl-wrap{grid-template-columns:1fr!important}.g4{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px}.stat{padding:12px 14px!important;min-height:0!important}.stat .num{font-size:28px!important;margin:4px 0 2px!important}.pgrid{grid-template-columns:1fr!important}
+ .mbar{display:flex;position:fixed;left:8px;right:8px;bottom:8px;z-index:70;background:var(--side);border-radius:20px;padding:8px;justify-content:space-around;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+ .mbar a,.mbar button{display:flex;flex-direction:column;align-items:center;gap:3px;font:600 10.5px var(--side-font);color:var(--side-ink);text-decoration:none;background:none;border:0;padding:6px 8px;border-radius:12px;min-width:56px}
+ .mbar .on{background:var(--active);color:var(--active-ink)}.mbar .plus{background:#F3C9D1;color:#2A2A24}
+ .pl-cal{padding:10px}.pl-day{min-height:58px}.pl-ev{font-size:9.5px}
+ .set-row{flex-wrap:wrap}.set-row>.grow{flex:1 1 calc(100% - 60px)}.wk-note{margin-left:0}
+}
+.modal{max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.scrim{overscroll-behavior:contain}
+.pl-legend,.pl-legend .pl-ev,.pl-legend .pl-ev *{font-family:var(--sans)!important}
+.pl-grid{border-left:1px solid var(--line2)}
+@media(min-width:761px){.pl-cal{display:flex;flex-direction:column;min-height:calc(100vh - 28px)}.pl-grid{flex:1;grid-template-rows:auto;grid-auto-rows:minmax(76px,1fr)}}.pl-day,.pl-dow{border-right:1px solid var(--line2)}
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -592,7 +635,9 @@ async function loadAll(){
 
   // Idea Bank -> content bank
   DATA.bank=idb.filter(r=>String(r["Idea"]).trim()&&!/archived/i.test(r["Status"])).map(r=>({id:"i"+r._row,_row:r._row,sec:secFromCode(r["Suggested series"]),
-    date:isoD(toDate(r["Date added"]))||isoD(TODAY),idea:String(r["Idea"]),link:String(r["Link"]||""),note:String(r["Why it's interesting"]||"")})).sort((a,b)=>b.date.localeCompare(a.date));
+    date:isoD(toDate(r["Date added"]))||isoD(TODAY),idea:String(r["Idea"]).replace(/^\s*\((not sure|asked to delete)\)\s*/i,""),link:String(r["Link"]||""),note:String(r["Why it's interesting"]||""),
+    type:String(r["Type"]||""),from:String(r["Found while researching"]||""),status:String(r["Status"]||""),used:String(r["Post ID (if used)"]||""),call:String(r["Your call"]||""),
+    img:String(r["Picture"]||"")||null,first:String(r["First lines"]||"")})).sort((a,b)=>b.date.localeCompare(a.date));
 
   // Post Pipeline -> calendar
   const stageOf=s=>DATA.stages.find(x=>x.toLowerCase()===String(s).trim().toLowerCase())||(String(s).trim()?"Idea":"Idea");
@@ -637,7 +682,7 @@ async function loadAll(){
   // the Monday checklist run copies due ones into the new week and writes "Carried over" in J of the old row.
   const t0=new Date(TODAY.getFullYear(),TODAY.getMonth(),TODAY.getDate());
   const wkMap=r=>({_row:r._row,task:String(r["Task"]),link:String(r["Link"]||""),done:yes(r["Done"]),answer:String(r["Your answer"]||""),
-    choices:String(r["Choices"]||"").split("|").map(x=>x.trim()).filter(Boolean),snooze:(v=>typeof v==="number"||/^\d{4}-\d{1,2}-\d{1,2}/.test(String(v).trim())?toDate(v):null)(r["Snoozed until"]),back:false});
+    note:String(r["Your note (optional)"]||""),choices:String(r["Choices"]||"").split("|").map(x=>x.trim()).filter(Boolean),snooze:(v=>typeof v==="number"||/^\d{4}-\d{1,2}-\d{1,2}/.test(String(v).trim())?toDate(v):null)(r["Snoozed until"]),back:false});
   const wkAll=wk2.filter(r=>String(r["Task"]).trim()).map(r=>Object.assign(wkMap(r),{of:toDate(r["Week of"]),order:num(r["Order"])}));
   const curW=x=>tw2&&x.of&&+x.of===+tw2;
   const items=wkAll.filter(x=>{if(x.snooze&&x.snooze>t0)return false;if(curW(x))return true;
@@ -664,6 +709,7 @@ async function loadAll(){
   (v[TABS.indexOf("Series & Themes")]?rowsToObjs(v[TABS.indexOf("Series & Themes")]):[]).filter(r=>String(r["Theme"]).trim()&&!/^personal/i.test(String(r["Series"]))&&!/^dropped/i.test(String(r["Status"]||"").trim())).forEach(r=>plan.push({key:"st"+r._row,kind:"theme",tab:"Series & Themes",row:r._row,
     id:"",series:String(r["Series"]||""),theme:"",title:unlabel(r["Theme"]),format:String(r["Format"]||""),stage:String(r["Status"]||""),link:"",date:"",posted:"",
     summary:String(r["Why this theme"]||""),call:planCall(r["Your call"]),note:String(r["Your note (optional)"]||""),reply:String(r["Claude's reply"]||"")}));
+  plan.forEach(i=>{if(/relatable/i.test(i.series))i.series="Personal"});
   DATA.plan=plan;
   // hand over to the page state
   ST.saved=DATA.saved;ST.bank=DATA.bank;ST.pipeline=DATA.pipeline;
@@ -755,6 +801,7 @@ function deltaPill(cur,prev,mode){
   const d=(cur-prev)/prev*100;return `<span class="delta ${d>=0?"up":"down"}"><i class="ar">${d>=0?"↑":"↓"}</i>${Math.abs(d).toFixed(1)}%</span>`;
 }
 
+const INSPO_NAME="Content Inspo";
 const ICON={
  grid:'<svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
  layers:'<svg class="i" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>',
@@ -796,9 +843,8 @@ const NAV=[
  {g:"Strategy"},
  {p:"saved",t:"Saved posts",i:"bookmark",cnt:()=>ST.saved.filter(s=>!s.cat).length||""},
  {p:"substack",t:"Substack",i:"book",cnt:()=>unreadCount()||""},
- {p:"bank",t:"Content bank",i:"bulb",cnt:()=>ST.bank.length},
+ {p:"bank",t:INSPO_NAME,i:"bulb",cnt:()=>ST.bank.filter(mineIdea).length},
  {p:"calendar",t:"Content calendar",i:"cal"},
- {p:"plan",t:"Plan",i:"cal",tag:"New"},
  {p:"trending",t:"Trending topics",i:"flame"}
 ];
 function renderNav(cur){
@@ -809,6 +855,9 @@ function renderNav(cur){
     return `<a href="#${n.p}" data-p="${n.p}" class="${cur===n.p?"on":""}">${ICON[n.i]}${n.t}${c!==""?`<span class="cnt">${c}</span>`:""}${n.tag?`<span class="tag">${n.tag}</span>`:""}</a>`;
   }).join("");
   document.querySelectorAll('.side-foot a[data-p]').forEach(a=>a.classList.toggle("on",a.dataset.p===cur));
+  let mb=document.getElementById("mbar");if(!mb){mb=document.createElement("nav");mb.id="mbar";mb.className="mbar";document.body.appendChild(mb)}
+  mb.innerHTML=mbar(cur);const mm=document.getElementById("mMenu");if(mm)mm.onclick=()=>document.querySelector(".side").classList.toggle("open");
+  document.querySelector(".side")&&document.querySelector(".side").classList.remove("open");
 }
 
 /* ===================== ANALYTICS MATH ===================== */
@@ -1077,24 +1126,86 @@ PAGES.substack.bind=()=>{
 };
 
 /* ----- Content bank ----- */
+const mineIdea=b=>/^from (dashboard|chat|instagram|link)/i.test(b.type)&&!/^(archived|used)/i.test(b.status)&&!b.used&&!/^(not sure|del)/i.test(b.call);
+const srcOf=b=>{const u=String(b.link||"");return /instagram\.com/i.test(u)?"Instagram":/linkedin\.com|lnkd\.in/i.test(u)?"LinkedIn":/substack\.com/i.test(u)?"Substack":/tiktok\.com/i.test(u)?"TikTok":/youtu/i.test(u)?"YouTube":u?domain(u):/chat/i.test(b.type)?"Shared in chat":"Your idea"};
+let INSPO_FIL="all";
+function inspoCard(b){const c=SER_C[b.sec]||SER_C[Object.keys(SER_C).find(k=>plSk(k)===plSk(b.sec))]||"var(--muted)";
+  return `<div class="pc ic" data-ic="${b.id}">
+   <div class="img">${b.img?`<img src="${esc(b.img)}" alt="">`:ph(+b.id.replace(/\D/g,""),"")}<span class="cat" style="background:color-mix(in srgb,${c} 55%,white)">${esc(plSk(b.sec)||"No series")}</span>${b.used?`<span class="cat" style="left:auto;right:10px;background:#D2DEC8">Drafted · ${esc(b.used)}</span>`:/^not sure/i.test(b.call)?`<span class="cat" style="left:auto;right:10px;background:#F6E6BF">Not sure</span>`:/^del/i.test(b.call)?`<span class="cat" style="left:auto;right:10px;background:#F4D0D6">Asked to delete</span>`:""}</div>
+   <div class="bd">
+    <div class="who"><div class="av">${esc(srcOf(b).slice(0,2).toUpperCase())}</div><div><b>${esc(srcOf(b))}</b><small>Added ${fd(parse(b.date))}</small></div>
+     ${b.link?`<a href="${esc(b.link)}" target="_blank" rel="noopener" title="Open the original" style="margin-left:auto;color:var(--muted)">${ICON.ext}</a>`:""}</div>
+    <div class="clamp">${esc(b.first||b.idea)}</div>
+    ${b.first&&b.idea&&b.first!==b.idea?`<div class="lbl" style="margin-top:6px"><b style="color:var(--ink)">Idea:</b> ${esc(b.idea)}</div>`:""}
+    <div class="notebox ${b.note?"":"empty"}" data-inote="${b.id}">${b.note?esc(b.note):"Why I saved this..."}</div>
+    <div class="ft"><button class="btn sm" data-iedit="${b.id}">Edit</button>${b.link?`<a class="btn sm" href="${esc(b.link)}" target="_blank" rel="noopener">${ICON.ext}Open</a>`:""}</div>
+   </div></div>`}
 PAGES.bank=()=>{
-  return `<div class="head"><div><h1 class="h1">Content bank</h1><p class="sub">Every idea you send here, sorted by series. Synced with the Idea Bank tab in your sheet.</p></div>
-   <div class="acts"><button class="btn primary" id="addIdea">${ICON.plus}Add idea</button></div></div>
+  const mine=ST.bank.filter(mineIdea),secs=[...new Set(mine.map(b=>plSk(b.sec)).filter(Boolean))].sort((a,b)=>plOrd(a)-plOrd(b));
+  if(INSPO_FIL!=="all"&&!secs.includes(INSPO_FIL))INSPO_FIL="all";
+  const list=mine.filter(b=>INSPO_FIL==="all"||plSk(b.sec)===INSPO_FIL);
+  return `<div class="head"><div><h1 class="h1">${INSPO_NAME}</h1><p class="sub">Things you saved as ideas yourself: from Instagram, your saved posts, trending topics, or shared in a chat. Ideas Claude found while researching live on the Content calendar page.</p></div>
+   <div class="acts"><button class="btn primary" id="addInspo">${ICON.plus}Add idea</button></div></div>
   <div class="card-h"><h3 class="h2">Drafts ready per series</h3></div>
   <div class="grid g4">${DATA.draftsPerSeries.map((d,i)=>stat(["c-pink","c-sage","c-tan","c-olive"][i],i,["var(--pink-d)","var(--sage-d)","var(--tan-d)","var(--olive-d)"][i],"doc",esc(d.s),`${d.drafted}<span class="lbl" style="font-family:var(--sans);font-size:13px">/ 5 drafted</span>`,"",`${d.designed} designed · ${esc(d.status)}`)).join("")}</div>
-  <div class="card-h mt2"><h3 class="h2">Ideas</h3><span class="lbl">${ST.bank.length} ideas</span></div>
-  <div class="kan">${ST.bankSections.map(sec=>{const it=ST.bank.filter(b=>b.sec===sec);
-   return `<div class="col"><div class="col-h"><i style="width:8px;height:8px;border-radius:50%;background:${SER_C[sec]||"var(--muted)"}"></i>${esc(sec)}<span class="n">${it.length}</span><button data-addin="${esc(sec)}" title="Add idea here">${ICON.plus.replace('class="i"','class="i" style="width:14px;height:14px"')}</button></div>
-    ${it.length?it.map(b=>`<div class="kc" data-idea="${b.id}"><div class="m"><span>Added ${fd(parse(b.date))}</span></div><b style="margin-top:4px">${esc(b.idea)}</b>
-     ${b.link?`<a class="lnk" href="${esc(b.link)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${ICON.ext.replace('class="i"','class="i" style="width:12px;height:12px"')}${esc(domain(b.link))}</a>`:""}
-     ${b.note?`<div class="nt">${esc(b.note)}</div>`:""}</div>`).join(""):`<div class="nothing">Nothing here yet</div>`}</div>`}).join("")}</div>`;
+  <div class="card-h mt2" style="flex-wrap:wrap;gap:10px"><h3 class="h2">Your ideas</h3><div class="pl-fil" style="margin:0">${["all",...secs].map(x=>`<button data-if="${esc(x)}" class="${INSPO_FIL===x?"on":""}">${x==="all"?"All series":esc(x)}</button>`).join("")}</div><span class="lbl">${list.length} idea${list.length===1?"":"s"}</span></div>
+  ${list.length?`<div class="pgrid">${list.map(inspoCard).join("")}</div>`:`<div class="empty-state">Nothing here yet. Tap Add idea and paste a link (Instagram, anything), or send a saved post here.</div>`}`;
 };
 PAGES.bank.bind=()=>{
-  $("#addIdea").onclick=()=>ideaModal({});
-  document.querySelectorAll("[data-addin]").forEach(b=>b.onclick=()=>ideaModal({sec:b.dataset.addin}));
-  document.querySelectorAll("[data-idea]").forEach(c=>c.onclick=()=>ideaModal(ST.bank.find(b=>b.id===c.dataset.idea)));
+  $("#addInspo").onclick=()=>inspoModal();
+  document.querySelectorAll("[data-if]").forEach(b=>b.onclick=()=>{INSPO_FIL=b.dataset.if;route()});
+  document.querySelectorAll("[data-iedit]").forEach(b=>b.onclick=()=>ideaModal(ST.bank.find(x=>x.id===b.dataset.iedit)));
+  document.querySelectorAll("[data-inote]").forEach(el=>el.onclick=()=>{
+    if(el.querySelector("textarea"))return;const b=ST.bank.find(x=>x.id===el.dataset.inote);
+    el.classList.remove("empty");el.innerHTML=`<textarea placeholder="Why I saved this...">${esc(b.note)}</textarea>`;
+    const ta=el.querySelector("textarea");ta.focus();ta.onblur=()=>{const v=ta.value.trim();if(v!==b.note){b.note=v;if(b._row)write(setMany([[`'Idea Bank'!G${b._row}`,v]]),"Note saved")}route()}});
 };
-
+/* Add idea: paste a link + an optional screenshot. The screenshot is read on this device (text recognition runs in your browser),
+   so the caption's first lines fill themselves in; you can crop the picture for the card. Nothing is sent anywhere but your sheet. */
+let OCR_LIB=null;
+function loadOCR(){if(OCR_LIB)return OCR_LIB;OCR_LIB=new Promise((ok,no)=>{if(window.Tesseract)return ok(window.Tesseract);const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";sc.onload=()=>ok(window.Tesseract);sc.onerror=()=>{OCR_LIB=null;no(new Error("ocr"))};document.head.appendChild(sc)});return OCR_LIB}
+function captionFrom(text){const L=String(text).split(/\n+/).map(x=>x.trim()).filter(x=>x.length>2);
+  let k=L.findIndex(x=>/\b(likes?|liked by|views?)\b/i.test(x));const body=(k>=0?L.slice(k+1):L).filter(x=>!/^(view all|add a comment|\d+\s*(comments?|[hdwm])\b|see translation|more$)/i.test(x));
+  return body.join(" ").replace(/\s+/g," ").replace(/\.\.\.\s*more$/i,"…").slice(0,300).trim()}
+function inspoModal(pre){pre=pre||{};let sec=pre.sec||"",shotFull=null,shotSmall=pre.img||"",crop=null;
+  openModal(`<h3>Add idea</h3><p class="sub">Paste the link, add a screenshot if you like, and say why. It lands in ${INSPO_NAME} and your Idea Bank tab.</p>
+   <div class="f"><label>Link</label><input class="input" id="nLink" value="${esc(pre.link||"")}" placeholder="Instagram, TikTok, an article… any link"></div>
+   <div class="f"><label>Screenshot (optional)</label><div id="nShot" tabindex="0" class="shotzone"><div id="nPrev" class="shotprev"></div><div class="lbl" id="nShotLbl"><b style="color:var(--ink)">Paste, drop or <span id="nPick" style="text-decoration:underline;cursor:pointer">choose</span> a screenshot</b><br>Uncropped is fine. I'll read the caption and you can crop the picture.</div><input type="file" id="nFile" accept="image/*" hidden></div>
+    <div id="nCropWrap" style="display:none;margin-top:8px"><div class="lbl" style="margin-bottom:6px">Drag over the picture part to use it on the card (optional).</div><div style="position:relative;display:inline-block;max-width:100%"><canvas id="nCrop" style="max-width:100%;max-height:340px;border-radius:10px;cursor:crosshair;display:block"></canvas></div></div></div>
+   <div class="f"><label>First lines of the caption <span class="lbl" id="nOcr"></span></label><textarea class="input" id="nFirst" rows="2" placeholder="Filled in from the screenshot, or type/paste it">${esc(pre.first||"")}</textarea></div>
+   <div class="f"><label>Which series is it for?</label><div class="opts" id="nSec">${["S1","S2","S3","S4","Personal"].map(x=>`<button class="opt ${sec===x?"on":""}" data-s="${x}">${x}</button>`).join("")}</div></div>
+   <div class="f"><label>Your idea / why it's interesting</label><textarea class="input" id="nNote" rows="2">${esc(pre.note||"")}</textarea></div>
+   <div class="acts"><button class="btn" id="mNo">Cancel</button><button class="btn primary" id="mYes">Add idea</button></div>`,()=>{
+   document.querySelectorAll("#nSec .opt").forEach(o=>o.onclick=()=>{sec=sec===o.dataset.s?"":o.dataset.s;document.querySelectorAll("#nSec .opt").forEach(x=>x.classList.toggle("on",x.dataset.s===sec))});
+   const zone=$("#nShot"),cv=$("#nCrop");zone.onclick=e=>{if(e.target.id==="nPick"){$("#nFile").click();return}zone.focus()};
+   const drawCrop=()=>{if(!shotFull)return;const x=cv.getContext("2d");x.drawImage(shotFull,0,0);if(crop){x.fillStyle="rgba(0,0,0,.45)";x.fillRect(0,0,cv.width,cv.height);x.drawImage(shotFull,crop.x,crop.y,crop.w,crop.h,crop.x,crop.y,crop.w,crop.h);x.strokeStyle="#C9687E";x.lineWidth=Math.max(3,cv.width/200);x.strokeRect(crop.x,crop.y,crop.w,crop.h)}};
+   const take=async blob=>{try{const url=URL.createObjectURL(blob);shotFull=await new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=url});
+      cv.width=shotFull.width;cv.height=shotFull.height;crop=null;drawCrop();$("#nCropWrap").style.display="block";
+      shotSmall=await shrinkShot(blob);$("#nPrev").style.backgroundImage=`url(${shotSmall})`;$("#nShotLbl").innerHTML="<b style='color:var(--ink)'>Screenshot added.</b> Paste again to replace it.";
+      const o=$("#nOcr");o.textContent="(reading the screenshot…)";
+      try{const T=await loadOCR();const r=await T.recognize(blob,"eng");const cap=captionFrom(r.data.text);if(cap&&!$("#nFirst").value.trim())$("#nFirst").value=cap;o.textContent=cap?"(read from your screenshot, edit if needed)":"(couldn't find a caption, type it if you like)"}
+      catch(e){o.textContent="(couldn't read it here, type it if you like)"}}catch(e){toast("Couldn't read that image")}};
+   zone.onpaste=e=>{const it=[...(e.clipboardData||{}).items||[]].find(i=>i.type.startsWith("image/"));if(it){e.preventDefault();take(it.getAsFile())}};
+   window.__inspoPaste=e=>{if(!$("#nShot"))return;const it=[...(e.clipboardData||{}).items||[]].find(i=>i.type.startsWith("image/"));if(it){e.preventDefault();take(it.getAsFile())}};document.addEventListener("paste",window.__inspoPaste);
+   zone.ondragover=e=>e.preventDefault();zone.ondrop=e=>{e.preventDefault();const f=[...e.dataTransfer.files].find(f=>f.type.startsWith("image/"));if(f)take(f)};
+   $("#nFile").onchange=e=>{const f=e.target.files[0];if(f)take(f)};
+   let st=null;const pt=e=>{const r=cv.getBoundingClientRect(),p=e.touches?e.touches[0]:e;return {x:(p.clientX-r.left)*cv.width/r.width,y:(p.clientY-r.top)*cv.height/r.height}};
+   const down=e=>{if(!shotFull)return;e.preventDefault();st=pt(e)},move=e=>{if(!st)return;e.preventDefault();const q=pt(e);crop={x:Math.min(st.x,q.x),y:Math.min(st.y,q.y),w:Math.abs(q.x-st.x),h:Math.abs(q.y-st.y)};drawCrop()},
+     up=async()=>{if(!st)return;st=null;if(!crop||crop.w<20||crop.h<20){crop=null;drawCrop();return}
+       const c=document.createElement("canvas");c.width=crop.w;c.height=crop.h;c.getContext("2d").drawImage(shotFull,crop.x,crop.y,crop.w,crop.h,0,0,crop.w,crop.h);
+       const b=await new Promise(ok=>c.toBlob(ok,"image/png"));shotSmall=await shrinkShot(b);$("#nPrev").style.backgroundImage=`url(${shotSmall})`;toast("Picture cropped")};
+   cv.onmousedown=down;cv.onmousemove=move;window.onmouseup=up;cv.ontouchstart=down;cv.ontouchmove=move;cv.ontouchend=up;
+   $("#mNo").onclick=()=>{document.removeEventListener("paste",window.__inspoPaste);closeModal()};
+   $("#mYes").onclick=()=>{const link=$("#nLink").value.trim(),first=$("#nFirst").value.trim(),note=$("#nNote").value.trim();
+     if(!link&&!first&&!note)return toast("Add a link, the caption or a note first");
+     const idea=(note||first||link).replace(/\s+/g," ").slice(0,200),src=/instagram\.com/i.test(link)?"From Instagram":"From dashboard";
+     const H=DATA.heads&&DATA.heads["Idea Bank"]||[],vals={"Date added":iso(new Date()),"Type":src,"Idea":idea,"Suggested series":sec,"Found while researching":"Added in dashboard","Link":link,"Why it's interesting":note,"Status":"New","Picture":shotSmall,"First lines":first};
+     if(H.length&&(shotSmall||first)&&(!H.includes("Picture")||!H.includes("First lines")))toast("Tip: add \"Picture\" and \"First lines\" columns to the Idea Bank tab so the card keeps them");
+     const nb={id:"i"+Date.now(),_row:null,sec:sec?secFromCode(sec):"",date:iso(new Date()),idea,link,note,type:src,status:"New",used:"",call:"",img:shotSmall||null,first};ST.bank.unshift(nb);
+     document.removeEventListener("paste",window.__inspoPaste);closeModal();if(location.hash.slice(1)==="bank")route();
+     write(addRow("Idea Bank",H.length?H.map(h=>vals[h]??""):[vals["Date added"],src,idea,sec,"Added in dashboard",link,note,"New",""]).then(r=>{if(r){nb._row=r;nb.id="i"+r}}),`Added to ${INSPO_NAME}`)};
+  });
+}
 /* ----- Content calendar ----- */
 PAGES.calendar=()=>{
   const P=ST.pipeline,now=TODAY,wk=new Date(+now+7*DAY);
@@ -1150,17 +1261,21 @@ PAGES.calendar.bind=()=>{
 /* ----- Plan: review drafts, ideas and themes, and drag them onto days. Everything reads and writes your sheet. ----- */
 function planCall(v){v=String(v||"").trim();return /^keep/i.test(v)?"keep":/^(not sure|unsure)/i.test(v)?"unsure":/^del/i.test(v)?"delete":""}
 const PL_CALL={keep:"Keep",unsure:"Not sure",delete:"Delete"};
+let PL_TABSTYLE="b";
 const PL_MON=["January","February","March","April","May","June","July","August","September","October","November","December"];
 let PLUI={tab:"draft",fil:"all",m:null};try{PLUI=Object.assign(PLUI,JSON.parse(localStorage.getItem("scc-plan-ui")||"{}"))}catch(e){}
 function plKeep(){try{localStorage.setItem("scc-plan-ui",JSON.stringify(PLUI))}catch(e){}}
 function colL(n){let s="";n++;while(n){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s}
 function plCell(tab,head,row){const i=(DATA.heads[tab]||[]).indexOf(head);return i<0?null:`'${tab}'!${colL(i)}${row}`}
+const PL_ORDER=["S1","S2","S3","S4","Personal"],plOrd=k=>{const i=PL_ORDER.indexOf(k);return i<0?99:i};
 const plSk=s=>{const m=String(s).match(/^S\d/i);return m?m[0].toUpperCase():String(s).split(" ")[0]};
+const plSer=s=>/relatable/i.test(String(s))?"Personal":String(s||"");
 const plSerC=s=>SER_C[s]||SER_C[Object.keys(SER_C).find(k=>plSk(k)===plSk(s))]||"#999";
 function plLabel(i){return i.id||(i.kind==="theme"?"Theme":"Idea")}
 function plShort(i){const t=i.title.split(/\s+/).slice(0,5).join(" ");return (plSk(i.series)==="S1"&&i.theme?i.theme+": ":"")+t+"…"}
 function plFmt(d){return parse(d).toLocaleDateString([],{weekday:"short",day:"numeric",month:"short"})}
-function plRefresh(){const y=window.scrollY;$("#page").innerHTML=PAGES.plan();PAGES.plan.bind();renderNav("plan");window.scrollTo(0,y)}
+function plPage(){const h=location.hash.slice(1);return h==="plan"?"plan":"calendar"}
+function plRefresh(){const y=window.scrollY;$("#page").innerHTML=PAGES.plan();PAGES.plan.bind();renderNav(plPage());window.scrollTo(0,y)}
 function plWrite(i,head,val,ok){const c=plCell(i.tab,head,i.row);if(!c){toast(`Add a "${head}" column to the ${i.tab} tab first`);return Promise.resolve()}return write(setMany([[c,val]]),ok)}
 function plCard(i){
   const dateCol=i.kind!=="theme",c=plSerC(i.series);
@@ -1177,38 +1292,48 @@ function plCard(i){
 PAGES.plan=()=>{
   const all=DATA.plan||[];
   const listable=all.filter(i=>!(i.kind==="draft"&&/^posted$/i.test(i.stage)));
-  const inTab=i=>PLUI.tab==="unsure"?i.call==="unsure":PLUI.tab==="delete"?i.call==="delete":i.kind===PLUI.tab;
-  const base=listable.filter(inTab),series=[...new Set(base.map(i=>plSk(i.series)))].filter(Boolean);
+  const parked=i=>i.call==="unsure"||i.call==="delete";
+  const inTab=i=>PLUI.tab==="unsure"?i.call==="unsure":PLUI.tab==="delete"?i.call==="delete":i.kind===PLUI.tab&&!parked(i);
+  const base=listable.filter(inTab),series=[...new Set(base.map(i=>plSk(i.series)))].filter(Boolean).sort((a,b)=>plOrd(a)-plOrd(b));
   if(PLUI.fil!=="all"&&!series.includes(PLUI.fil))PLUI.fil="all";
   const list=base.filter(i=>PLUI.fil==="all"||plSk(i.series)===PLUI.fil);
-  const cnt=k=>listable.filter(i=>k==="unsure"?i.call==="unsure":k==="delete"?i.call==="delete":i.kind===k).length;
+  const cnt=k=>listable.filter(i=>k==="unsure"?i.call==="unsure":k==="delete"?i.call==="delete":i.kind===k&&!parked(i)).length;
   const decided=listable.filter(i=>i.call).length;
   if(!PLUI.m)PLUI.m=[TODAY.getFullYear(),TODAY.getMonth()];
   const [y,m]=PLUI.m,first=new Date(y,m,1),lead=(first.getDay()+6)%7,nd=new Date(y,m+1,0).getDate(),ti=iso(TODAY);
   const planned=all.filter(i=>i.date&&!i.posted&&i.date>=ti);
-  const mix={};planned.forEach(i=>{const k=plSk(i.series)==="S1"&&i.theme?"S1 · "+i.theme:(i.series||"Other");mix[k]=(mix[k]||0)+1});
   let days="";for(let d=1;d<=nd;d++){const ds=iso(new Date(y,m,d));
     const posted=all.filter(i=>i.posted===ds),ev=all.filter(i=>i.date===ds&&!i.posted);
     days+=`<div class="pl-day ${ds<ti?"past":""} ${ds===ti?"today":""}" data-day="${ds}"><div class="pl-dn">${d}</div>
      ${posted.map(i=>`<div class="pl-ev posted" style="background:#D2DEC8;border-left-color:#4F6B3B" title="Posted: ${esc(i.title)}"><span>✓ ${esc(plShort(i))}</span></div>`).join("")}
-     ${ev.map(i=>{const c=plSerC(i.series);return `<div class="pl-ev" draggable="true" data-ev="${i.key}" style="background:color-mix(in srgb,${c} 28%,white);border-left-color:${c}" title="${esc(i.title)}"><span>${esc(plShort(i))}</span><span class="x" data-rm="${i.key}" title="Take off the calendar">×</span></div>`}).join("")}</div>`}
-  return `<div class="head"><div><h1 class="h1">Plan</h1><p class="sub">Every draft, idea and theme in one place. Mark each one Keep, Not sure or Delete, leave Claude a note, and drag what you want onto a day. It all saves to your sheet. Nothing is deleted until you say so in chat.</p></div>
-   <div class="acts"><span class="pill"><b>${decided}</b> of ${listable.length} decided</span><a class="btn" href="#week">${ICON.check}This week</a></div></div>
+     ${ev.slice(0,2).map(i=>{const c=plSerC(i.series);return `<div class="pl-ev" draggable="true" data-ev="${i.key}" style="background:color-mix(in srgb,${c} 28%,white);border-left-color:${c}" title="${esc(i.title)}"><span>${esc(plShort(i))}</span><span class="x" data-rm="${i.key}" title="Take off the calendar">×</span></div>`}).join("")}${ev.length>2?`<div class="pl-more" title="${esc(ev.slice(2).map(i=>i.title).join(" · "))}">+${ev.length-2} more</div>`:""}</div>`}
+  const P=ST.pipeline||[],wk=new Date(+TODAY+7*DAY),inPipe=P.filter(p=>p.stage!=="Posted"),due=planned.filter(i=>parse(i.date)<=wk);
+  const sched=P.filter(p=>p.stage==="Scheduled").sort((a,b)=>(a.due||"").localeCompare(b.due||"")),posted=P.filter(p=>p.stage==="Posted");
+  const nextUp=planned.slice().sort((a,b)=>a.date.localeCompare(b.date))[0];
+  return `<div class="head"><div><h1 class="h1">Content calendar</h1><p class="sub">Every draft, idea and theme in one place. Mark each one Keep, Not sure or Delete, leave Claude a note, and drag what you want onto a day. It all saves to your sheet. Nothing is deleted until you say so in chat.</p></div>
+   <div class="acts"><span class="pill">${ICON.check.replace('class="i"','class="i" style="width:14px;height:14px"')}<b>${P.length}</b> items synced</span><span class="pill"><b>${decided}</b> of ${listable.length} decided</span>
+   <a class="btn primary" id="openSheet" href="${esc(ST.sheetLink||"#settings")}" ${ST.sheetLink?'target="_blank" rel="noopener"':""}>${ICON.ext}Open in Sheets</a></div></div>
+  <div class="grid g4" style="margin-bottom:18px">
+   ${stat("c-pink",0,"var(--pink-d)","layers","In pipeline",inPipe.length,"",`${inPipe.filter(p=>p.stage==="Drafted").length} in Drafted`)}
+   ${stat("c-sage",1,"var(--sage-d)","cal","Due this week",due.length,"",`${fd(TODAY)} – ${fd(wk)}`)}
+   ${stat("c-tan",2,"var(--tan-d)","send","Scheduled",sched.length,"",sched[0]?"Next: "+esc(sched[0].title).slice(0,34)+"…":nextUp?"Next planned: "+esc(plLabel(nextUp))+", "+fd(parse(nextUp.date)):"Nothing scheduled")}
+   ${stat("c-olive",3,"var(--olive-d)","check","Posted",posted.length,"","All time in tracker")}
+  </div>
   <div class="pl-wrap"><div>
-   <div class="seg pl-tabs" id="plTabs">${[["draft","Drafted posts"],["idea","Ideas, not drafted"],["theme","Themes + frameworks"],["unsure","Not sure"],["delete","Asked to delete"]].map(([k,l])=>`<button data-pt="${k}" class="${PLUI.tab===k?"on":""}">${l} (${cnt(k)})</button>`).join("")}</div>
+   <div class="pl-tabs v-${PL_TABSTYLE}" id="plTabs"><div class="pl-tg">${[["draft","Drafted posts"],["idea","Ideas, not drafted"],["theme","Themes & frameworks"]].map(([k,l])=>`<button data-pt="${k}" class="${PLUI.tab===k?"on":""}">${l}<span class="n">${cnt(k)}</span></button>`).join("")}</div><div class="pl-tg pl-tg2">${[["unsure","Not sure"],["delete","Asked to delete"]].map(([k,l])=>`<button data-pt="${k}" class="${PLUI.tab===k?"on":""}">${l}<span class="n">${cnt(k)}</span></button>`).join("")}</div></div>
    <div class="pl-fil">${["all",...series].map(x=>`<button data-pf="${esc(x)}" class="${PLUI.fil===x?"on":""}">${x==="all"?"All series":esc(x)}</button>`).join("")}</div>
    ${PLUI.tab==="delete"?`<p class="sub" style="margin:0 0 10px">Everything you've asked to delete. Nothing is gone yet: in your sheet and drafts doc these sit at the bottom of their tab, marked "(Asked to delete)", until you confirm in chat. Click Delete again to take one off this list.</p>`:PLUI.tab==="unsure"?`<p class="sub" style="margin:0 0 10px">Your maybes. In the sheet and drafts doc they sit at the bottom of their tab, marked "(Not sure)".</p>`:""}
    ${list.length?list.map(plCard).join(""):`<div class="nothing">Nothing here.</div>`}
   </div>
-  <div class="pl-cal"><div class="pl-calh"><span style="display:flex;gap:6px;align-items:center"><button class="iconbtn" style="width:30px;height:30px" data-pm="-1">‹</button><b style="min-width:128px;text-align:center">${PL_MON[m]} ${y}</b><button class="iconbtn" style="width:30px;height:30px" data-pm="1">›</button><button class="btn sm" data-pm="0">Today</button></span><span class="pl-tok" draggable="true" data-personal title="Drag onto a day to plan a personal post">+ Personal post</span></div>
-   <div class="pl-legend">${Object.keys(SER_C).map(k=>`<span class="pl-ev" style="background:color-mix(in srgb,${SER_C[k]} 28%,white);border-left-color:${SER_C[k]}">${esc(k)}</span>`).join("")}<span class="pl-ev" style="background:#D2DEC8;border-left-color:#4F6B3B">✓ Posted</span></div>
-   <div class="pl-mix">${Object.keys(mix).length?"Coming up: "+Object.entries(mix).map(([k,n])=>esc(k)+" ×"+n).join(", "):"Nothing planned yet."}</div>
-   <div class="pl-grid">${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d=>`<div class="pl-dow">${d}</div>`).join("")}${"<div></div>".repeat(lead)}${days}</div>
-   <div class="pl-foot">Drag a card or chip onto a day to plan it, × to take it off. Rhythm: rotate the series, a personal post in between, and follow a carousel with a text or image post. Claude reads your calls and notes every Monday (and whenever drafts are written) and replies on the card.</div>
+  <div class="pl-cal"><div class="pl-calh"><span style="display:flex;gap:6px;align-items:center"><button class="iconbtn" style="width:30px;height:30px" data-pm="-1">‹</button><b style="min-width:128px;text-align:center">${PL_MON[m]} ${y}</b><button class="iconbtn" style="width:30px;height:30px" data-pm="1">›</button></span><span class="pl-tok" draggable="true" data-personal title="Drag onto a day to plan a personal post">+ Personal post</span></div>
+   <div class="pl-legend">${Object.keys(SER_C).filter(k=>!/relatable/i.test(k)).sort((a,b)=>plOrd(plSk(a))-plOrd(plSk(b))).map(k=>`<span class="pl-ev" style="background:color-mix(in srgb,${SER_C[k]} 28%,white);border-left-color:${SER_C[k]}">${esc(k)}</span>`).join("")}<span class="pl-ev" style="background:#D2DEC8;border-left-color:#4F6B3B">✓ Posted</span></div>
+   <div class="pl-grid">${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d=>`<div class="pl-dow">${d}</div>`).join("")}${'<div class="pl-day pl-blank"></div>'.repeat(lead)}${days}</div>
+
   </div></div>`;
 };
 PAGES.plan.bind=()=>{
   const all=DATA.plan||[],byK=k=>all.find(i=>i.key===k);let drag=null;
+  if(!ST.sheetLink&&$("#openSheet"))$("#openSheet").onclick=()=>toast("Add your sheet link in Settings first");
   document.querySelectorAll("[data-pt]").forEach(b=>b.onclick=()=>{PLUI.tab=b.dataset.pt;PLUI.fil="all";plKeep();route();window.scrollTo(0,0)});
   document.querySelectorAll("[data-pf]").forEach(b=>b.onclick=()=>{PLUI.fil=b.dataset.pf;plKeep();plRefresh()});
   document.querySelectorAll("[data-pm]").forEach(b=>b.onclick=()=>{const k=+b.dataset.pm;let [y,m]=PLUI.m;if(!k){y=TODAY.getFullYear();m=TODAY.getMonth()}else{m+=k;if(m<0){m=11;y--}if(m>11){m=0;y++}}PLUI.m=[y,m];plKeep();plRefresh()});
@@ -1223,6 +1348,8 @@ PAGES.plan.bind=()=>{
     nt.onblur=()=>{if(h){clearTimeout(h);h=null;plWrite(i,"Your note",nt.value).then(()=>{sv.textContent="Saved ✓"})}};
     const tw=card.querySelector("[data-tw]");if(tw)tw.onclick=()=>plToWeek(i,tw);
   });
+  document.querySelectorAll("[data-ev]").forEach(ev=>ev.addEventListener("click",e=>{if(e.target.closest("[data-rm]"))return;plJump(ev.dataset.ev)}));
+  document.querySelectorAll(".pl-ev.posted[data-pk2]").forEach(ev=>ev.onclick=()=>plJump(ev.dataset.pk2));
   document.querySelectorAll("[data-ev]").forEach(ev=>ev.ondragstart=e=>{drag={k:ev.dataset.ev};e.dataTransfer.setData("text/plain",ev.dataset.ev);e.stopPropagation()});
   document.querySelectorAll("[data-rm]").forEach(x=>x.onclick=e=>{e.stopPropagation();const i=byK(x.dataset.rm);if(i)setDate(i,"")});
   const tok=document.querySelector("[data-personal]");if(tok)tok.ondragstart=e=>{drag={personal:1};e.dataTransfer.setData("text/plain","personal")};
@@ -1230,6 +1357,10 @@ PAGES.plan.bind=()=>{
     d.ondrop=e=>{e.preventDefault();d.classList.remove("over");const g=drag;drag=null;if(!g)return;const day=d.dataset.day;
       if(g.personal)return plAddPersonal(day);const i=byK(g.k);if(i&&i.kind!=="theme")setDate(i,day)}});
 };
+function plJump(key){const i=(DATA.plan||[]).find(x=>x.key===key);if(!i)return;
+  PLUI.tab=i.call==="unsure"?"unsure":i.call==="delete"?"delete":i.kind;PLUI.fil="all";plKeep();plRefresh();
+  const c=document.querySelector(`[data-pk="${key}"]`);if(!c)return toast("That one has been posted, so it isn't in the lists");
+  c.scrollIntoView({behavior:"smooth",block:"center"});c.classList.add("pl-flash");setTimeout(()=>c.classList.remove("pl-flash"),2200)}
 async function plAddPersonal(day){
   const H=DATA.heads["Post Pipeline"]||[],ids=(DATA.plan||[]).map(i=>i.id).filter(x=>/^P-E\d+$/.test(x)).map(x=>+x.slice(3));
   const n=(ids.length?Math.max(...ids):0)+1,id="P-E"+n;
@@ -1249,9 +1380,33 @@ async function plToWeek(i,btn){
   const order=items.reduce((a,x)=>Math.max(a,x.order||0),0)+1;
   const vals={"Week of":of,"Order":order,"Task":task,"Link":i.link||"","Done":"FALSE","Added by":((typeof MYNAME!=="undefined"&&MYNAME)||"You")+" (Plan page)"};
   const row=await write(addRow("This week",H.map(h=>vals[h]??"")),"Added to This week");
-  if(row){items.push({_row:row,task,link:i.link||"",done:false,answer:"",choices:[],snooze:null,back:false,of:DATA.week.of,order});renderNav("plan")}
+  if(row){items.push({_row:row,task,link:i.link||"",done:false,answer:"",choices:[],snooze:null,back:false,of:DATA.week.of,order});renderNav(plPage())}
   btn.disabled=false;
 }
+PAGES.calendar=PAGES.plan;
+/* ----- Quick add (made for the phone) ----- */
+let QA_KIND="idea";
+PAGES.add=()=>`<div class="head"><div><h1 class="h1">Quick add</h1><p class="sub">Saw something on your phone? Copy the link, then add it here.</p></div></div>
+  <div class="pl-tabs v-b" style="margin-bottom:14px"><div class="pl-tg" style="flex-wrap:wrap">${[["idea","Content idea"],["saved","LinkedIn post"],["person","Person"]].map(([k,l])=>`<button data-qk="${k}" class="${QA_KIND===k?"on":""}">${l}</button>`).join("")}</div></div>
+  ${QA_KIND==="idea"?`<div class="card"><p class="lbl" style="margin-top:0">Opens the Add idea form: link, screenshot, caption and your note.</p><button class="btn primary" id="qkIdea">${ICON.plus}Add a content idea</button></div>`
+   :QA_KIND==="saved"?`<div class="card"><p class="lbl" style="margin-top:0">On LinkedIn: Share → Copy link. It goes to Saved posts.</p><input class="input" id="qkUrl" placeholder="Paste the post link" style="width:100%"><input class="input" id="qkNote" placeholder="Why you saved it (optional)" style="width:100%;margin-top:8px"><button class="btn primary" id="qkSave" style="margin-top:10px">${ICON.plus}Save post</button></div>`
+   :`<div class="card"><p class="lbl" style="margin-top:0">LinkedIn people go to your Engage list. Instagram creators get collected on Mondays and Thursdays.</p><input class="input" id="qkPName" placeholder="Name (for LinkedIn)" style="width:100%"><input class="input" id="qkPUrl" placeholder="LinkedIn profile link or Instagram @handle" style="width:100%;margin-top:8px"><button class="btn primary" id="qkPAdd" style="margin-top:10px">${ICON.plus}Add person</button></div>`}`;
+PAGES.add.bind=()=>{
+  document.querySelectorAll("[data-qk]").forEach(b=>b.onclick=()=>{QA_KIND=b.dataset.qk;route()});
+  const a=$("#qkIdea");if(a)a.onclick=()=>inspoModal();
+  const sv=$("#qkSave");if(sv)sv.onclick=()=>{const raw=$("#qkUrl").value.trim(),m=raw.match(/(?:https?:\/\/)?(?:[\w-]+\.)?(?:linkedin\.com|lnkd\.in)\/[^\s"'<>]+/i);if(!m)return toast("That doesn't look like a LinkedIn link");
+    let url=m[0];if(!/^https?:/i.test(url))url="https://"+url;url=url.replace(/[?#].*$/,"");const id=(url.match(/(\d{15,})/)||[,""])[1];
+    if(ST.saved.some(x=>(id&&String(x.url).includes(id))||x.url===url))return toast("That post is already saved");const note=$("#qkNote").value.trim();
+    write(addRow("Saved posts",[id,isoD(TODAY),"",url,"","","",note,"",""]).then(r=>{ST.saved.unshift({id:"s"+(r||Date.now()),_row:r,author:"LinkedIn post",role:"",text:"",savedOn:isoD(TODAY),cat:"",note,img:null,url,postedOn:postedFromId(url)});DATA.saved=ST.saved;$("#qkUrl").value="";$("#qkNote").value=""}),"Saved. It's in Saved posts, Not sorted.")};
+  const ap=$("#qkPAdd");if(ap)ap.onclick=()=>{const name=$("#qkPName").value.trim(),raw=$("#qkPUrl").value.trim();
+    if(/instagram\.com|^@/i.test(raw)){const h=raw.replace(/^https?:\/\/(www\.)?instagram\.com\//i,"").replace(/[\/?#].*$/,"").replace(/^@/,"").trim().toLowerCase();if(!h||(ST.creators||[]).includes(h))return toast("Already on the list");
+      ST.creators.push(h);DATA.trend.accounts=ST.creators.slice();write(addRow("Insights",[iso(new Date()),"Instagram account",h,"Active"]).then(r=>{if(r)DATA.trend.accountRows[h]=r}),"Added @"+h+". Their posts get collected from the next refresh.");$("#qkPUrl").value="";return}
+    const m=raw.match(/(?:https?:\/\/)?(?:[\w-]+\.)?linkedin\.com\/in\/[^\s?#\/]+/i);if(!m)return toast("Paste a LinkedIn profile link or an Instagram @handle");if(!name)return toast("Add their name");
+    const url=(/^https?:/i.test(m[0])?m[0]:"https://"+m[0]);const H=DATA.heads&&DATA.heads["Engagement"]||[],vals={"Name":name,"LinkedIn profile":url,"Track in dashboard":"Yes","Notes":"Added in dashboard on "+isoD(TODAY)};
+    write(addRow("Engagement",H.length?H.map(h=>vals[h]??""):[name,url,"","","Weekly","Yes","","","","Added in dashboard on "+isoD(TODAY),"Yes"]).then(r=>{DATA.peopleRows.push({_row:r,name,url,who:"",topics:""});DATA.people.push(name);$("#qkPName").value="";$("#qkPUrl").value=""}),"Added "+name)};
+};
+function mbar(cur){const it=[["week","This week","check"],["calendar","Calendar","cal"],["add","Add","plus"],["bank","Inspo","bulb"]];
+  return it.map(([p,t,i])=>`<a href="#${p}" class="${cur===p?"on":""} ${p==="add"?"plus":""}">${ICON[i]}${t}</a>`).join("")+`<button id="mMenu">${ICON.list}Menu</button>`}
 /* ----- Trending topics ----- */
 function rotation(){const g=[[],[],[],[],[]];DATA.people.forEach((p,i)=>g[i%5].push(p));return g}
 function feed(){
@@ -1316,6 +1471,8 @@ PAGES.settings=()=>{
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="bk">${ICON.dl}Download backup</button></div></div>
   </div>
   <div class="card mt"><div class="card-h"><div><h3 class="h2">People you follow</h3><div class="lbl">Everyone marked "Track in dashboard = Yes" in your Engagement tab. To see their new posts, follow them and tap the bell on their LinkedIn profile.</div></div><span class="count">${DATA.people.length}</span></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><input class="input" id="apName" placeholder="Name" style="flex:1;min-width:150px"><input class="input" id="apUrl" placeholder="LinkedIn profile link (linkedin.com/in/…)" style="flex:2;min-width:220px"><input class="input" id="apWho" placeholder="Who they are (optional)" style="flex:2;min-width:180px"><button class="btn primary" id="apAdd">${ICON.plus}Add</button></div>
+   <div class="lbl" style="margin:-4px 0 12px">Only saves the link you paste into your Engagement tab. Nothing opens or reads LinkedIn. Your Engage groups rebalance on their own.</div>
    <div style="display:flex;flex-wrap:wrap;gap:6px">${(DATA.peopleRows||[]).map(p=>`<span class="tag2">${esc(p.name)}<button data-rmp="${p._row}" title="Remove ${esc(p.name)}" aria-label="Remove ${esc(p.name)}" style="border:0;background:none;cursor:pointer;padding:0 0 0 6px;font-size:14px;line-height:1;color:var(--muted)">×</button></span>`).join("")}</div></div>`;
 };
 PAGES.settings.bind=()=>{
@@ -1343,6 +1500,14 @@ PAGES.settings.bind=()=>{
     confirmModal(`Remove "${p.name}"?`,"They leave your Engage today list. Their row stays in the Engagement tab (Track in dashboard = No), so you can add them back there.",()=>{
       DATA.peopleRows=DATA.peopleRows.filter(x=>x!==p);DATA.people=DATA.people.filter(n=>n!==p.name);route();
       write(setMany([[`'Engagement'!K${r}`,"No"]]),"Removed from your people")})});
+  const ap=$("#apAdd");if(ap)ap.onclick=()=>{const name=$("#apName").value.trim(),raw=$("#apUrl").value.trim(),who=$("#apWho").value.trim();
+    if(!name)return toast("Add their name");const m=raw.match(/(?:https?:\/\/)?(?:[\w-]+\.)?linkedin\.com\/in\/[^\s?#\/]+/i);if(!m)return toast("Paste their LinkedIn profile link (linkedin.com/in/…)");
+    const url=(/^https?:/i.test(m[0])?m[0]:"https://"+m[0]).replace(/^http:/i,"https:");
+    if((DATA.peopleRows||[]).some(p=>p.url&&p.url.replace(/\/$/,"").toLowerCase()===url.toLowerCase()))return toast("Already on your list");
+    const H=DATA.heads&&DATA.heads["Engagement"]||[],vals={"Name":name,"LinkedIn profile":url,"Who they are":who,"Track in dashboard":"Yes","Notes":"Added in dashboard on "+isoD(TODAY)};
+    const row=H.length?H.map(h=>vals[h]??""):[name,url,who,"","Weekly","Yes","","","","Added in dashboard on "+isoD(TODAY),"Yes"];
+    const p={_row:null,name,url,who,topics:""};DATA.peopleRows.push(p);DATA.people.push(name);route();
+    write(addRow("Engagement",row).then(r=>{if(r)p._row=r}),`Added ${name}`)};
   $("#bk").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(ST,null,2)],{type:"application/json"}));a.download="command-center-backup-"+iso(new Date())+".json";a.click()};
   
 };
@@ -1390,7 +1555,7 @@ PAGES.week=()=>{
   </div>
   <div class="grid split mt">
    <div class="card"><div class="card-h"><div><h3 class="h2">Your checklist</h3><div class="lbl">${w.of?"Week of "+fd(w.of):"Written on Mondays at 11:47"}</div></div><span class="count">${left}</span></div>
-    ${items.length?items.map(x=>`<div class="set-row"><input type="checkbox" data-wk="${x._row}" ${x.done?"checked":""} style="width:18px;height:18px;accent-color:var(--ink)"><span class="grow"><span style="${x.done?"text-decoration:line-through;color:var(--muted)":""}">${esc(x.task)}</span>${x.choices.length&&!x.done?`<select data-ans="${x._row}" class="input" style="margin-top:6px;max-width:320px;padding:6px 10px;font-size:13px"><option value="">Choose…</option>${x.choices.map(c=>`<option ${c===x.answer?"selected":""}>${esc(c)}</option>`).join("")}</select>`:""}${!x.done&&thenNote(x.task,x)?`<div class="lbl" style="margin-top:3px">Then: ${thenNote(x.task,x)}</div>`:""}${x.back?`<div class="lbl" style="margin-top:3px">Back from snooze</div>`:""}</span></span><span style="display:flex;gap:6px;flex:none">${!x.done?`<span style="position:relative;display:inline-flex"><button class="btn sm" data-snz="${x._row}" title="Hide this task until a date you pick">Snooze</button><input type="date" class="input" data-snzd="${x._row}" min="${isoD(new Date(+TODAY+DAY))}" tabindex="-1" aria-label="Snooze until" style="position:absolute;left:0;bottom:0;width:100%;height:100%;opacity:0;pointer-events:none;padding:0;border:0"></span>`:""}${x.link?`<a class="btn sm" href="${esc(x.link)}" target="_blank" rel="noopener">${ICON.ext}Open</a>`:""}</span></div>`).join("")
+    ${items.length?items.map(x=>`<div class="set-row"><input type="checkbox" data-wk="${x._row}" ${x.done?"checked":""} style="width:18px;height:18px;accent-color:var(--ink)"><span class="grow"><span style="${x.done?"text-decoration:line-through;color:var(--muted)":""}">${esc(x.task)}</span>${x.choices.length&&!x.done?`<select data-ans="${x._row}" class="input" style="margin-top:6px;max-width:320px;padding:6px 10px;font-size:13px"><option value="">Choose…</option>${x.choices.map(c=>`<option ${c===x.answer?"selected":""}>${esc(c)}</option>`).join("")}</select>`:""}${!x.done&&thenNote(x.task,x)?`<div class="lbl" style="margin-top:3px">Then: ${thenNote(x.task,x)}</div>`:""}${x.back?`<div class="lbl" style="margin-top:3px">Back from snooze</div>`:""}</span></span><span style="display:flex;gap:6px;flex:none">${!x.done?`<span style="position:relative;display:inline-flex"><button class="btn sm" data-snz="${x._row}" title="Hide this task until a date you pick">Snooze</button><input type="date" class="input" data-snzd="${x._row}" min="${isoD(new Date(+TODAY+DAY))}" tabindex="-1" aria-label="Snooze until" style="position:absolute;left:0;bottom:0;width:100%;height:100%;opacity:0;pointer-events:none;padding:0;border:0"></span>`:""}${x.link?`<a class="btn sm" href="${esc(x.link)}" target="_blank" rel="noopener">${ICON.ext}Open</a>`:""}</span><div class="wk-note"><textarea class="input" data-wnote="${x._row}" rows="1" placeholder="Note for Claude: e.g. move to Not sure, delete this idea, combine with S1-T5…">${esc(x.note||"")}</textarea><span class="lbl" data-wsaved="${x._row}"></span></div></div>`).join("")
       :`<div class="empty-state" style="padding:20px">Your checklist arrives Monday around 11:47, with a link next to every task.</div>`}
     ${w.snoozed.length?`<details style="margin-top:12px"><summary class="lbl" style="cursor:pointer">Snoozed (${w.snoozed.length})</summary>${w.snoozed.map(x=>`<div class="set-row"><span class="grow">${esc(x.task)}<div class="lbl" style="margin-top:3px">Comes back ${fd(x.snooze)}</div></span><span style="display:flex;gap:6px;flex:none"><button class="btn sm" data-unsnz="${x._row}">Bring back now</button>${x.link?`<a class="btn sm" href="${esc(x.link)}" target="_blank" rel="noopener">${ICON.ext}Open</a>`:""}</span></div>`).join("")}</details>`:""}</div>
    <div class="card"><div class="card-h"><h3 class="h2">Your part, day by day</h3></div>
@@ -1429,11 +1594,15 @@ PAGES.week.bind=()=>{
   document.querySelectorAll("[data-unsnz]").forEach(b=>b.onclick=()=>{const row=+b.dataset.unsnz;const it=DATA.week.snoozed.find(x=>x._row===row);if(!it)return;
     write(setMany([[`'This week'!J${row}`,isoD(TODAY)]]),"Back on your list");
     DATA.week.snoozed=DATA.week.snoozed.filter(x=>x._row!==row);it.snooze=null;it.back=true;DATA.week.items.push(it);route()});
+  document.querySelectorAll("[data-wnote]").forEach(t=>{let h=null;const row=+t.dataset.wnote,it=DATA.week.items.find(x=>x._row===row),sv=document.querySelector(`[data-wsaved="${row}"]`);
+    const fit=()=>{t.style.height="auto";t.style.height=Math.max(34,t.scrollHeight+2)+"px"};fit();
+    const put=()=>{h=null;if(it)it.note=t.value;write(setMany([[`'This week'!H${row}`,t.value]])).then(()=>{if(sv)sv.textContent=t.value.trim()?"Saved. Claude acts on it Monday 10:12 (sooner: say it in a chat).":"Saved"})};
+    t.oninput=()=>{fit();if(sv)sv.textContent="Saving…";clearTimeout(h);h=setTimeout(put,1200)};t.onblur=()=>{if(h){clearTimeout(h);put()}}});
   document.querySelectorAll("[data-wk]").forEach(c=>c.onchange=()=>{const it=DATA.week.items.find(x=>x._row===+c.dataset.wk);if(!it)return;it.done=c.checked;route();
     write(setMany([[`'This week'!E${it._row}`,c.checked?"TRUE":"FALSE"]]),c.checked?"Ticked off":"Unticked")});
 };
 
-function engageLeft(){const rows=DATA.peopleRows||[],d=(TODAY.getDay()+6)%7;if(d>4)return 0;const list=rows.filter((p,i)=>i%5===d);let done=[];try{done=JSON.parse(localStorage.getItem("scc-engaged-"+isoD(TODAY))||"[]")}catch(e){}return list.filter(p=>!done.includes(p.name)).length}
+function engageLeft(){const rows=DATA.peopleRows||[],d=(TODAY.getDay()+6)%7;if(d>4)return 0;const list=rows.filter((p,i)=>i%5===d);let done=[];try{done=JSON.parse(localStorage.getItem(engKey(d))||"[]")}catch(e){}return list.filter(p=>!done.includes(p.name)).length}
 function ranThisWeek(ws){return DATA.activity.filter(a=>a.when>=ws&&/^ok$/i.test(a.status)&&a.key!=="apify-usage").length}
 function nextJob(){const now=new Date(),dn=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];let best=null;
   DATA.schedule.filter(s=>s.key&&/\d{1,2}:\d{2}/.test(s.time)).forEach(s=>{let [h,m]=s.time.match(/(\d{1,2}):(\d{2})/).slice(1).map(Number);if(/pm/i.test(s.time)&&h<12)h+=12;if(/am/i.test(s.time)&&h===12)h=0;
@@ -1443,13 +1612,14 @@ function nextJob(){const now=new Date(),dn=["Sun","Mon","Tue","Wed","Thu","Fri",
   return best?{t:best.d.toDateString()===now.toDateString()?"Today":best.d.toDateString()===tm.toDateString()?"Tomorrow":full[best.d.getDay()],j:jobName(best.s.job)}:{t:"–",j:""}}
 /* ===================== ENGAGE TODAY =====================
    Your people split into 5 groups, one per weekday. You open each profile yourself; nothing reads LinkedIn for you. */
+let ENG_OFF=0;
+function engKey(d){return "scc-engaged-"+isoD(weekStart(TODAY))+"-g"+d}
 function engageCard(){
   const rows=DATA.peopleRows||[],g=[[],[],[],[],[]];rows.forEach((p,i)=>g[i%5].push(p));
-  const dn=["Monday","Tuesday","Wednesday","Thursday","Friday"],d=(TODAY.getDay()+6)%7,key="scc-engaged-"+isoD(TODAY);
+  const dn=["Monday","Tuesday","Wednesday","Thursday","Friday"],td=(TODAY.getDay()+6)%7,base=td>4?0:td,d=((base+ENG_OFF)%5+5)%5,key=engKey(d);
   let done=[];try{done=JSON.parse(localStorage.getItem(key)||"[]")}catch(e){}
-  if(d>4)return `<div class="card mt"><div class="card-h"><div><h3 class="h2">Engage today</h3><div class="lbl">Weekend, no list. Monday's group: ${g[0].map(p=>esc(p.name)).join(", ")||"nobody yet"}.</div></div></div></div>`;
-  const list=g[d],left=list.filter(p=>!done.includes(p.name)).length;
-  return `<div class="card mt"><div class="card-h"><div><h3 class="h2">Engage today · ${dn[d]} group</h3></div><span class="count">${left}</span></div>
+  const list=g[d],left=list.filter(p=>!done.includes(p.name)).length,isToday=td<=4&&d===td;
+  return `<div class="card mt"><div class="card-h"><div style="display:flex;align-items:center;gap:8px"><button class="iconbtn" style="width:30px;height:30px" data-engm="-1" title="Previous group">‹</button><h3 class="h2">${isToday?"Engage today":"Engage"} · ${dn[d]} group</h3><span class="count">${left}</span></div><button class="iconbtn" style="width:30px;height:30px" data-engm="1" title="Next group">›</button></div>
    ${list.length?list.map(p=>`<div class="set-row"><input type="checkbox" data-eng="${esc(p.name)}" ${done.includes(p.name)?"checked":""} style="width:18px;height:18px;accent-color:var(--ink)">
      <span class="grow" style="${done.includes(p.name)?"text-decoration:line-through;color:var(--muted)":""}"><b>${esc(p.name)}</b>${p.who?`<div class="lbl">${esc(p.who)}</div>`:""}</span>
      ${p.url?`<a class="btn sm" href="${esc(p.url.replace(/\/$/,""))}/recent-activity/all/" target="_blank" rel="noopener">${ICON.ext}LinkedIn</a>`:`<span class="lbl">No profile link</span>`}</div>`).join("")
@@ -1488,7 +1658,8 @@ function bindConnect(){
     write(setMany([[`'Connect - People'!H${p._row}`,"Connected"],[`'Connect - People'!I${p._row}`,isoD(TODAY)]]).then(()=>addRow("Engagement",[p.name,p.url&&/\/in\//.test(p.url)?p.url:"",who,p.why,"Weekly","Yes","","","","Added from Connect - People on "+isoD(TODAY),"Yes"])).then(r=>{if(r){DATA.peopleRows.push({_row:r,name:p.name,url:p.url,who,topics:""});DATA.people.push(p.name);route()}}),"Connected. Added to your Engage list")});
 }
 function bindEngage(){
-  const key="scc-engaged-"+isoD(TODAY);
+  document.querySelectorAll("[data-engm]").forEach(b=>b.onclick=()=>{ENG_OFF+=+b.dataset.engm;const y=window.scrollY;route();window.scrollTo(0,y)});
+  const td=(TODAY.getDay()+6)%7,key=engKey((((td>4?0:td)+ENG_OFF)%5+5)%5);
   document.querySelectorAll("[data-eng]").forEach(c=>c.onchange=()=>{let done=[];try{done=JSON.parse(localStorage.getItem(key)||"[]")}catch(e){}
     done=c.checked?[...new Set([...done,c.dataset.eng])]:done.filter(x=>x!==c.dataset.eng);try{localStorage.setItem(key,JSON.stringify(done))}catch(e){}route()});
 }
@@ -1675,7 +1846,7 @@ document.addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLower
 function route(){
   const p=(location.hash.slice(1)||"overview");const page=PAGES[p]?p:"overview";
   $("#page").innerHTML=PAGES[page]();PAGES[page].bind&&PAGES[page].bind();renderNav(page);
-  document.title=(page==="overview"?"":({week:"This week",breakdown:"Breakdown",saved:"Saved posts",substack:"Substack",bank:"Content bank",calendar:"Content calendar",plan:"Plan",trending:"Trending topics",settings:"Settings"}[page]+" · "))+"Command Center";
+  document.title=(page==="overview"?"":({week:"This week",breakdown:"Breakdown",saved:"Saved posts",substack:"Substack",bank:INSPO_NAME,calendar:"Content calendar",plan:"Content calendar",add:"Quick add",trending:"Trending topics",settings:"Settings"}[page]+" · "))+"Command Center";
 }
 window.addEventListener("hashchange",()=>{if(!LOADED)return;route();window.scrollTo(0,0)});
 ST.theme="light";document.documentElement.dataset.theme="light";
