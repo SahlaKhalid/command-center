@@ -371,6 +371,44 @@ html[data-palette="postcard"]{--bg: #FDFCFA; --panel: #FDFCFA; --card: #FDFCFA; 
 html[data-palette="matcha"]{--bg: #FDFCFA; --panel: #FDFCFA; --card: #FDFCFA; --line: color-mix(in srgb, #03261F 16%, transparent); --line2: color-mix(in srgb, #03261F 8%, #FDFCFA); --gridc: color-mix(in srgb, #03261F 5%, transparent); --ink: #03261F; --ink2: #03261F; --muted: color-mix(in srgb, #03261F 62%, transparent); --side: #03261F; --side-ink: #FDFCFA; --side-muted: color-mix(in srgb, #FDFCFA 62%, transparent); --side-line: color-mix(in srgb, #FDFCFA 18%, transparent); --active: #89C9C9; --active-ink: #03261F; --pink: #89C9C9; --pink-d: #89C9C9; --on1: #03261F; --sage: #DBFC93; --sage-d: #DBFC93; --on2: #03261F; --tan: #03261F; --tan-d: #03261F; --on3: #FDFCFA; --olive: #89C9C9; --olive-d: #89C9C9; --on4: #03261F; --badge: #89C9C9; --badge-ink: #03261F; --blueish: #89C9C9; --green: #03261F; --green-ink: #FDFCFA; --red: #03261F;}
 .ph.phi{background-size:cover;background-position:center;background-color:var(--pink)}
 .okpill{display:inline-block;background:#e7f6ec;color:#1d7a3e;border:1px solid #b9e3c7;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:600}
+
+/* ----- Plan page ----- */
+.pl-wrap{display:grid;grid-template-columns:minmax(0,1fr) 540px;gap:20px;align-items:start}
+@media(max-width:1250px){.pl-wrap{grid-template-columns:1fr}.pl-cal{position:static!important}}
+.pl-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}
+.pl-fil{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.pl-fil button{border:1px dashed var(--line);background:transparent;border-radius:999px;padding:4px 11px;font-size:12px;color:var(--muted)}
+.pl-fil button.on{border-style:solid;border-color:var(--ink);color:var(--ink)}
+.pl-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px;cursor:grab}
+.pl-card.c-keep{border-color:#b9e3c7}.pl-card.c-unsure{border-color:#ecd39c;background:color-mix(in srgb,#fff6e0 60%,var(--card))}.pl-card.c-delete{opacity:.6;background:color-mix(in srgb,#fbe9ec 60%,var(--card))}
+.pl-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pl-chip{font-size:11px;padding:2px 9px;border-radius:999px;background:var(--line2);color:var(--ink2);font-weight:600;display:inline-flex;gap:6px;align-items:center}
+.pl-chip i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.pl-title{font-weight:600;margin:8px 0 4px;line-height:1.35}
+.pl-sum{color:var(--ink2);line-height:1.45;font-size:13px}
+.pl-acts{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;align-items:center}
+.pl-b{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;font-size:12px;color:var(--ink);text-decoration:none;display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+.pl-b.keep.on{background:#2F7D4A;border-color:#2F7D4A;color:#fff}.pl-b.unsure.on{background:#B7791F;border-color:#B7791F;color:#fff}.pl-b.delete.on{background:#B4434F;border-color:#B4434F;color:#fff}
+.pl-date{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 10px;font-size:12px;color:var(--ink)}
+.pl-note{width:100%;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 10px;font-size:12.5px;resize:vertical;min-height:38px;font-family:inherit;color:var(--ink)}
+.pl-reply{margin-top:6px;font-size:12.5px;line-height:1.45;background:var(--line2);border-radius:10px;padding:7px 10px;color:var(--ink2)}
+.pl-saved{font-size:11.5px;color:var(--muted)}
+.pl-planned{font-size:12px;font-weight:600;color:#2F7D4A}
+.pl-cal{position:sticky;top:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.pl-calh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.pl-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.pl-dow{font-size:11px;color:var(--muted);text-align:center;padding:2px 0;font-weight:600}
+.pl-day{min-height:84px;border:1px solid var(--line);border-radius:10px;padding:4px;background:var(--card)}
+.pl-day.past{background:var(--line2)}.pl-day.today{border-color:var(--ink)}.pl-day.over{outline:2px solid #C9687E}
+.pl-dn{font-size:11px;color:var(--muted);font-weight:600}
+.pl-ev{font-size:10.5px;line-height:1.25;border-radius:6px;padding:3px 4px;margin-top:3px;cursor:grab;display:flex;gap:3px;justify-content:space-between;border-left:3px solid;color:#2A2A24}
+.pl-ev.posted{cursor:default}
+.pl-ev>span:first-child{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pl-ev .x{cursor:pointer;opacity:.6;padding:0 2px}
+.pl-tok{display:inline-block;border:1px dashed #9A7BB5;color:#7a5c96;border-radius:999px;padding:4px 11px;font-size:12px;cursor:grab;background:var(--card)}
+.pl-legend{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.pl-legend .pl-ev{margin:0;cursor:default}
+.pl-mix{font-size:12px;color:var(--ink2);margin:4px 0 8px;line-height:1.45}
+.pl-foot{margin-top:12px;font-size:12px;color:var(--muted);line-height:1.45}
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -502,7 +540,7 @@ const WEEKDAYS=["Monday","Tuesday","Wednesday","Thursday","Friday"];
 function apifyParse(a){const m=a.detail.match(/([\d.]+)\s*\|\s*([\d.]+)\s*\|\s*(\d{4}-\d{2}-\d{2})/);return m?{used:+m[1],limit:+m[2],resets:toDate(m[3]),at:a.when}:null}
 function fmtStamp(d){return d?fd(d)+", "+d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):"not yet"}
 
-const TABS=["Analytics","Insights","Saved posts","Substack","Idea Bank","Post Pipeline","Engagement","People feed","Trending topics","Substack feeds","Schedule","Activity","This week","Links","Folders","Stats inbox","Connect - People"];
+const TABS=["Analytics","Insights","Saved posts","Substack","Idea Bank","Post Pipeline","Engagement","People feed","Trending topics","Substack feeds","Schedule","Activity","This week","Links","Folders","Stats inbox","Connect - People","Series & Themes"];
 async function loadAll(){
   const v=await readTabs(TABS);const [an,ins,sv,sub,idb,pp,eng,pf,tt,sf,sch,act,wk2,lnk,fol,sbx,cpl]=v.map(rowsToObjs);
 
@@ -612,6 +650,21 @@ async function loadAll(){
   DATA.statsBox=sbx.map(r=>({when:toDate(r["Added on"]),src:String(r["Source"]||""),status:String(r["Status"]||""),done:toDate(r["Processed on"])})).filter(r=>r.when).sort((a,b)=>b.when-a.when);
   const ap=DATA.activity.find(a=>a.key==="apify-usage");DATA.apify=ap?apifyParse(ap):null;
 
+  // Plan page: drafts (Post Pipeline), ideas (Idea Bank), themes (Series & Themes), all read and written in the sheet
+  DATA.heads={};TABS.forEach((t,i)=>DATA.heads[t]=(v[i][0]||[]).map(h=>String(h).trim()));
+  const unlabel=t=>String(t||"").replace(/^\s*\((not sure|asked to delete)\)\s*/i,"");
+  const plan=[];
+  pp.filter(r=>String(r["Post ID"]).trim()&&!/^dropped/i.test(String(r["Stage"]||"").trim())).forEach(r=>plan.push({key:"pp"+r._row,kind:"draft",tab:"Post Pipeline",row:r._row,
+    id:String(r["Post ID"]).trim(),series:String(r["Series"]||""),theme:String(r["Theme"]||""),title:unlabel(r["Working title / hook"]),format:String(r["Format"]||""),
+    stage:String(r["Stage"]||""),link:String(r["Draft link"]||""),date:isoD(toDate(r["Planned post date"])),posted:isoD(toDate(r["Posted date"])),
+    summary:String(r["Summary"]||""),call:planCall(r["Your call"]),note:String(r["Your note"]||""),reply:String(r["Claude's reply"]||"")}));
+  idb.filter(r=>String(r["Idea"]).trim()&&!String(r["Post ID (if used)"]||"").trim()&&!/^(used|archived)/i.test(String(r["Status"]||"").trim())).forEach(r=>plan.push({key:"ib"+r._row,kind:"idea",tab:"Idea Bank",row:r._row,
+    id:"",series:secFromCode(r["Suggested series"]),theme:String(r["Theme"]||""),title:unlabel(r["Idea"]),format:"",stage:String(r["Status"]||""),link:String(r["Link"]||""),
+    date:isoD(toDate(r["Planned post date"])),posted:"",summary:String(r["Summary"]||"")||String(r["Why it's interesting"]||""),call:planCall(r["Your call"]),note:String(r["Your note"]||""),reply:String(r["Claude's reply"]||"")}));
+  (v[TABS.indexOf("Series & Themes")]?rowsToObjs(v[TABS.indexOf("Series & Themes")]):[]).filter(r=>String(r["Theme"]).trim()&&!/^personal/i.test(String(r["Series"]))&&!/^dropped/i.test(String(r["Status"]||"").trim())).forEach(r=>plan.push({key:"st"+r._row,kind:"theme",tab:"Series & Themes",row:r._row,
+    id:"",series:String(r["Series"]||""),theme:"",title:unlabel(r["Theme"]),format:String(r["Format"]||""),stage:String(r["Status"]||""),link:"",date:"",posted:"",
+    summary:String(r["Why this theme"]||""),call:planCall(r["Your call"]),note:String(r["Your note (optional)"]||""),reply:String(r["Claude's reply"]||"")}));
+  DATA.plan=plan;
   // hand over to the page state
   ST.saved=DATA.saved;ST.bank=DATA.bank;ST.pipeline=DATA.pipeline;
   ST.read=[];DATA.substack.forEach(w=>w.posts.forEach(p=>{if(p.read)ST.read.push(p.id)}));
@@ -680,7 +733,7 @@ function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");cl
 const ph=(i,label)=>`<div class="ph phi" style="background-image:url(img/ph${Math.abs(i|0)%6}.jpg)">${label?`<span class="phl">${esc(label)}</span>`:""}</div>`;
 const domain=u=>{try{return new URL(u).hostname.replace("www.","")}catch(e){return u}};
 const STAGE_C={Idea:["#E4E0D6","#8C877B"],Researching:["#ECE1CF","#B89A6E"],Drafted:["#F4D0D6","#C9687E"],Designed:["#E0E6BF","#8FA055"],Scheduled:["#DCE6F0","#5D86AE"],Posted:["#D2DEC8","#4F6B3B"]};
-const SER_C={"S1 Playbook":"#C9687E","S2 Frameworks":"#B89A6E","S3 Lab":"#8FA055","S4 Observatory":"#5D86AE","Personal":"#9A7BB5"};
+const SER_C={"S1 Playbook":"#C9687E","S2 Frameworks":"#B89A6E","S3 Lab":"#8FA055","S4 Observatory":"#5D86AE","Personal":"#9A7BB5","Relatable":"#D4A24C"};
 const serDot=s=>`<span class="tag2"><i style="background:${SER_C[s]||"#999"}"></i>${esc(s)}</span>`;
 const stagePill=s=>{const c=STAGE_C[s]||STAGE_C.Idea;return `<span class="tag2" style="background:${c[0]};color:#2A2A24"><i style="background:${c[1]}"></i>${esc(s)}</span>`};
 const BLOBS=[
@@ -745,6 +798,7 @@ const NAV=[
  {p:"substack",t:"Substack",i:"book",cnt:()=>unreadCount()||""},
  {p:"bank",t:"Content bank",i:"bulb",cnt:()=>ST.bank.length},
  {p:"calendar",t:"Content calendar",i:"cal"},
+ {p:"plan",t:"Plan",i:"cal",tag:"New"},
  {p:"trending",t:"Trending topics",i:"flame"}
 ];
 function renderNav(cur){
@@ -1092,6 +1146,112 @@ PAGES.calendar.bind=()=>{
   if(!ST.sheetLink)$("#openSheet").onclick=()=>toast("Add your sheet link in Settings first");
 };
 
+
+/* ----- Plan: review drafts, ideas and themes, and drag them onto days. Everything reads and writes your sheet. ----- */
+function planCall(v){v=String(v||"").trim();return /^keep/i.test(v)?"keep":/^(not sure|unsure)/i.test(v)?"unsure":/^del/i.test(v)?"delete":""}
+const PL_CALL={keep:"Keep",unsure:"Not sure",delete:"Delete"};
+const PL_MON=["January","February","March","April","May","June","July","August","September","October","November","December"];
+let PLUI={tab:"draft",fil:"all",m:null};try{PLUI=Object.assign(PLUI,JSON.parse(localStorage.getItem("scc-plan-ui")||"{}"))}catch(e){}
+function plKeep(){try{localStorage.setItem("scc-plan-ui",JSON.stringify(PLUI))}catch(e){}}
+function colL(n){let s="";n++;while(n){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s}
+function plCell(tab,head,row){const i=(DATA.heads[tab]||[]).indexOf(head);return i<0?null:`'${tab}'!${colL(i)}${row}`}
+const plSk=s=>{const m=String(s).match(/^S\d/i);return m?m[0].toUpperCase():String(s).split(" ")[0]};
+const plSerC=s=>SER_C[s]||SER_C[Object.keys(SER_C).find(k=>plSk(k)===plSk(s))]||"#999";
+function plLabel(i){return i.id||(i.kind==="theme"?"Theme":"Idea")}
+function plShort(i){const t=i.title.split(/\s+/).slice(0,5).join(" ");return (plSk(i.series)==="S1"&&i.theme?i.theme+": ":"")+t+"…"}
+function plFmt(d){return parse(d).toLocaleDateString([],{weekday:"short",day:"numeric",month:"short"})}
+function plRefresh(){const y=window.scrollY;$("#page").innerHTML=PAGES.plan();PAGES.plan.bind();renderNav("plan");window.scrollTo(0,y)}
+function plWrite(i,head,val,ok){const c=plCell(i.tab,head,i.row);if(!c){toast(`Add a "${head}" column to the ${i.tab} tab first`);return Promise.resolve()}return write(setMany([[c,val]]),ok)}
+function plCard(i){
+  const dateCol=i.kind!=="theme",c=plSerC(i.series);
+  return `<div class="pl-card c-${i.call}" draggable="${dateCol}" data-pk="${i.key}">
+   <div class="pl-row"><span class="pl-chip"><i style="background:${c}"></i>${esc(i.series||"No series")}</span>${i.id?`<span class="pl-chip">${esc(i.id)}</span>`:""}${i.theme?`<span class="pl-chip">Theme: ${esc(i.theme)}</span>`:""}${i.format?`<span class="pl-chip">${esc(i.format)}</span>`:""}${i.stage?`<span class="pl-chip">${esc(i.stage)}</span>`:""}${i.date?`<span class="pl-planned">${ICON.cal.replace('class="i"','class="i" style="width:13px;height:13px;vertical-align:-2px"')} ${esc(plFmt(i.date))}</span>`:""}</div>
+   <div class="pl-title">${esc(i.title)}</div>${i.summary?`<div class="pl-sum">${esc(i.summary)}</div>`:""}
+   <div class="pl-acts">${["keep","unsure","delete"].map(k=>`<button class="pl-b ${k} ${i.call===k?"on":""}" data-call="${k}">${PL_CALL[k]}</button>`).join("")}
+    ${i.link?`<a class="pl-b" href="${esc(i.link)}" target="_blank" rel="noopener">${i.kind==="draft"?"Open draft":"Open source"} ↗</a>`:""}
+    ${dateCol?`<input type="date" class="pl-date" data-date value="${esc(i.date)}" title="Plan on a day (or drag the card onto the calendar)">`:""}</div>
+   <div class="pl-acts" style="display:block"><textarea class="pl-note" data-note rows="1" placeholder="Note for Claude (what to keep, change, merge…)">${esc(i.note)}</textarea>
+    <div class="pl-row" style="justify-content:space-between;margin-top:4px"><span class="pl-saved" data-saved></span><button class="pl-b" data-tw title="Turn this note into a task on your This week page">${ICON.plus.replace('class="i"','class="i" style="width:12px;height:12px"')}Add to This week</button></div>
+    ${i.reply?`<div class="pl-reply"><b>Claude:</b> ${esc(i.reply)}</div>`:""}</div></div>`;
+}
+PAGES.plan=()=>{
+  const all=DATA.plan||[];
+  const listable=all.filter(i=>!(i.kind==="draft"&&/^posted$/i.test(i.stage)));
+  const inTab=i=>PLUI.tab==="unsure"?i.call==="unsure":PLUI.tab==="delete"?i.call==="delete":i.kind===PLUI.tab;
+  const base=listable.filter(inTab),series=[...new Set(base.map(i=>plSk(i.series)))].filter(Boolean);
+  if(PLUI.fil!=="all"&&!series.includes(PLUI.fil))PLUI.fil="all";
+  const list=base.filter(i=>PLUI.fil==="all"||plSk(i.series)===PLUI.fil);
+  const cnt=k=>listable.filter(i=>k==="unsure"?i.call==="unsure":k==="delete"?i.call==="delete":i.kind===k).length;
+  const decided=listable.filter(i=>i.call).length;
+  if(!PLUI.m)PLUI.m=[TODAY.getFullYear(),TODAY.getMonth()];
+  const [y,m]=PLUI.m,first=new Date(y,m,1),lead=(first.getDay()+6)%7,nd=new Date(y,m+1,0).getDate(),ti=iso(TODAY);
+  const planned=all.filter(i=>i.date&&!i.posted&&i.date>=ti);
+  const mix={};planned.forEach(i=>{const k=plSk(i.series)==="S1"&&i.theme?"S1 · "+i.theme:(i.series||"Other");mix[k]=(mix[k]||0)+1});
+  let days="";for(let d=1;d<=nd;d++){const ds=iso(new Date(y,m,d));
+    const posted=all.filter(i=>i.posted===ds),ev=all.filter(i=>i.date===ds&&!i.posted);
+    days+=`<div class="pl-day ${ds<ti?"past":""} ${ds===ti?"today":""}" data-day="${ds}"><div class="pl-dn">${d}</div>
+     ${posted.map(i=>`<div class="pl-ev posted" style="background:#D2DEC8;border-left-color:#4F6B3B" title="Posted: ${esc(i.title)}"><span>✓ ${esc(plShort(i))}</span></div>`).join("")}
+     ${ev.map(i=>{const c=plSerC(i.series);return `<div class="pl-ev" draggable="true" data-ev="${i.key}" style="background:color-mix(in srgb,${c} 28%,white);border-left-color:${c}" title="${esc(i.title)}"><span>${esc(plShort(i))}</span><span class="x" data-rm="${i.key}" title="Take off the calendar">×</span></div>`}).join("")}</div>`}
+  return `<div class="head"><div><h1 class="h1">Plan</h1><p class="sub">Every draft, idea and theme in one place. Mark each one Keep, Not sure or Delete, leave Claude a note, and drag what you want onto a day. It all saves to your sheet. Nothing is deleted until you say so in chat.</p></div>
+   <div class="acts"><span class="pill"><b>${decided}</b> of ${listable.length} decided</span><a class="btn" href="#week">${ICON.check}This week</a></div></div>
+  <div class="pl-wrap"><div>
+   <div class="seg pl-tabs" id="plTabs">${[["draft","Drafted posts"],["idea","Ideas, not drafted"],["theme","Themes + frameworks"],["unsure","Not sure"],["delete","Asked to delete"]].map(([k,l])=>`<button data-pt="${k}" class="${PLUI.tab===k?"on":""}">${l} (${cnt(k)})</button>`).join("")}</div>
+   <div class="pl-fil">${["all",...series].map(x=>`<button data-pf="${esc(x)}" class="${PLUI.fil===x?"on":""}">${x==="all"?"All series":esc(x)}</button>`).join("")}</div>
+   ${PLUI.tab==="delete"?`<p class="sub" style="margin:0 0 10px">Everything you've asked to delete. Nothing is gone yet: in your sheet and drafts doc these sit at the bottom of their tab, marked "(Asked to delete)", until you confirm in chat. Click Delete again to take one off this list.</p>`:PLUI.tab==="unsure"?`<p class="sub" style="margin:0 0 10px">Your maybes. In the sheet and drafts doc they sit at the bottom of their tab, marked "(Not sure)".</p>`:""}
+   ${list.length?list.map(plCard).join(""):`<div class="nothing">Nothing here.</div>`}
+  </div>
+  <div class="pl-cal"><div class="pl-calh"><span style="display:flex;gap:6px;align-items:center"><button class="iconbtn" style="width:30px;height:30px" data-pm="-1">‹</button><b style="min-width:128px;text-align:center">${PL_MON[m]} ${y}</b><button class="iconbtn" style="width:30px;height:30px" data-pm="1">›</button><button class="btn sm" data-pm="0">Today</button></span><span class="pl-tok" draggable="true" data-personal title="Drag onto a day to plan a personal post">+ Personal post</span></div>
+   <div class="pl-legend">${Object.keys(SER_C).map(k=>`<span class="pl-ev" style="background:color-mix(in srgb,${SER_C[k]} 28%,white);border-left-color:${SER_C[k]}">${esc(k)}</span>`).join("")}<span class="pl-ev" style="background:#D2DEC8;border-left-color:#4F6B3B">✓ Posted</span></div>
+   <div class="pl-mix">${Object.keys(mix).length?"Coming up: "+Object.entries(mix).map(([k,n])=>esc(k)+" ×"+n).join(", "):"Nothing planned yet."}</div>
+   <div class="pl-grid">${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d=>`<div class="pl-dow">${d}</div>`).join("")}${"<div></div>".repeat(lead)}${days}</div>
+   <div class="pl-foot">Drag a card or chip onto a day to plan it, × to take it off. Rhythm: rotate the series, a personal post in between, and follow a carousel with a text or image post. Claude reads your calls and notes every Monday (and whenever drafts are written) and replies on the card.</div>
+  </div></div>`;
+};
+PAGES.plan.bind=()=>{
+  const all=DATA.plan||[],byK=k=>all.find(i=>i.key===k);let drag=null;
+  document.querySelectorAll("[data-pt]").forEach(b=>b.onclick=()=>{PLUI.tab=b.dataset.pt;PLUI.fil="all";plKeep();route();window.scrollTo(0,0)});
+  document.querySelectorAll("[data-pf]").forEach(b=>b.onclick=()=>{PLUI.fil=b.dataset.pf;plKeep();plRefresh()});
+  document.querySelectorAll("[data-pm]").forEach(b=>b.onclick=()=>{const k=+b.dataset.pm;let [y,m]=PLUI.m;if(!k){y=TODAY.getFullYear();m=TODAY.getMonth()}else{m+=k;if(m<0){m=11;y--}if(m>11){m=0;y++}}PLUI.m=[y,m];plKeep();plRefresh()});
+  const setDate=(i,d)=>{i.date=d;plRefresh();return plWrite(i,"Planned post date",d,d?`${plLabel(i)} planned for ${plFmt(d)}`:"Taken off the calendar")};
+  document.querySelectorAll("[data-pk]").forEach(card=>{const i=byK(card.dataset.pk);if(!i)return;
+    card.ondragstart=e=>{if(e.target.closest("textarea,input,a,button"))return;drag={k:i.key};e.dataTransfer.setData("text/plain",i.key)};
+    card.querySelectorAll("[data-call]").forEach(b=>b.onclick=()=>{const v=b.dataset.call,nv=i.call===v?"":v;i.call=nv;plRefresh();plWrite(i,"Your call",nv?PL_CALL[nv]:"",nv?`${plLabel(i)}: ${PL_CALL[nv]}`:"Call cleared")});
+    const dt=card.querySelector("[data-date]");if(dt)dt.onchange=()=>setDate(i,dt.value);
+    const nt=card.querySelector("[data-note]"),sv=card.querySelector("[data-saved]");let h=null;
+    const fit=()=>{nt.style.height="auto";nt.style.height=Math.max(38,nt.scrollHeight+2)+"px"};fit();
+    nt.oninput=()=>{fit();i.note=nt.value;sv.textContent="Saving…";clearTimeout(h);h=setTimeout(()=>{h=null;plWrite(i,"Your note",nt.value).then(()=>{sv.textContent="Saved ✓"})},1200)};
+    nt.onblur=()=>{if(h){clearTimeout(h);h=null;plWrite(i,"Your note",nt.value).then(()=>{sv.textContent="Saved ✓"})}};
+    const tw=card.querySelector("[data-tw]");if(tw)tw.onclick=()=>plToWeek(i,tw);
+  });
+  document.querySelectorAll("[data-ev]").forEach(ev=>ev.ondragstart=e=>{drag={k:ev.dataset.ev};e.dataTransfer.setData("text/plain",ev.dataset.ev);e.stopPropagation()});
+  document.querySelectorAll("[data-rm]").forEach(x=>x.onclick=e=>{e.stopPropagation();const i=byK(x.dataset.rm);if(i)setDate(i,"")});
+  const tok=document.querySelector("[data-personal]");if(tok)tok.ondragstart=e=>{drag={personal:1};e.dataTransfer.setData("text/plain","personal")};
+  document.querySelectorAll("[data-day]").forEach(d=>{d.ondragover=e=>{e.preventDefault();d.classList.add("over")};d.ondragleave=()=>d.classList.remove("over");
+    d.ondrop=e=>{e.preventDefault();d.classList.remove("over");const g=drag;drag=null;if(!g)return;const day=d.dataset.day;
+      if(g.personal)return plAddPersonal(day);const i=byK(g.k);if(i&&i.kind!=="theme")setDate(i,day)}});
+};
+async function plAddPersonal(day){
+  const H=DATA.heads["Post Pipeline"]||[],ids=(DATA.plan||[]).map(i=>i.id).filter(x=>/^P-E\d+$/.test(x)).map(x=>+x.slice(3));
+  const n=(ids.length?Math.max(...ids):0)+1,id="P-E"+n;
+  const vals={"Post ID":id,"Series":"Personal","Episode":String(n),"Working title / hook":"Personal post (yours to write)","Format":"Text","Stage":"Idea","Who":(typeof MYNAME!=="undefined"&&MYNAME)||"","Planned post date":day};
+  const item={key:"new"+Date.now(),kind:"draft",tab:"Post Pipeline",row:null,id,series:"Personal",theme:"",title:vals["Working title / hook"],format:"Text",stage:"Idea",link:"",date:day,posted:"",summary:"",call:"",note:"",reply:""};
+  DATA.plan.push(item);plRefresh();
+  const row=await write(addRow("Post Pipeline",H.map(h=>vals[h]??"")),`${id} planned for ${plFmt(day)}. Rename it in the Post Pipeline tab whenever you like.`);
+  if(row){item.row=row;item.key="pp"+row;plRefresh()}
+}
+async function plToWeek(i,btn){
+  if(!i.note.trim())return toast("Write a note first, then add it to This week");
+  const task=`${plLabel(i)} (${i.title.slice(0,60)}${i.title.length>60?"…":""}): ${i.note.trim()}`;
+  const items=(DATA.week&&DATA.week.items)||[];
+  if(items.some(x=>x.task===task))return toast("Already on This week");
+  btn.disabled=true;
+  const H=DATA.heads["This week"]||[],of=isoD(DATA.week&&DATA.week.of||weekStart(TODAY));
+  const order=items.reduce((a,x)=>Math.max(a,x.order||0),0)+1;
+  const vals={"Week of":of,"Order":order,"Task":task,"Link":i.link||"","Done":"FALSE","Added by":((typeof MYNAME!=="undefined"&&MYNAME)||"You")+" (Plan page)"};
+  const row=await write(addRow("This week",H.map(h=>vals[h]??"")),"Added to This week");
+  if(row){items.push({_row:row,task,link:i.link||"",done:false,answer:"",choices:[],snooze:null,back:false,of:DATA.week.of,order});renderNav("plan")}
+  btn.disabled=false;
+}
 /* ----- Trending topics ----- */
 function rotation(){const g=[[],[],[],[],[]];DATA.people.forEach((p,i)=>g[i%5].push(p));return g}
 function feed(){
@@ -1515,7 +1675,7 @@ document.addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLower
 function route(){
   const p=(location.hash.slice(1)||"overview");const page=PAGES[p]?p:"overview";
   $("#page").innerHTML=PAGES[page]();PAGES[page].bind&&PAGES[page].bind();renderNav(page);
-  document.title=(page==="overview"?"":({week:"This week",breakdown:"Breakdown",saved:"Saved posts",substack:"Substack",bank:"Content bank",calendar:"Content calendar",trending:"Trending topics",settings:"Settings"}[page]+" · "))+"Command Center";
+  document.title=(page==="overview"?"":({week:"This week",breakdown:"Breakdown",saved:"Saved posts",substack:"Substack",bank:"Content bank",calendar:"Content calendar",plan:"Plan",trending:"Trending topics",settings:"Settings"}[page]+" · "))+"Command Center";
 }
 window.addEventListener("hashchange",()=>{if(!LOADED)return;route();window.scrollTo(0,0)});
 ST.theme="light";document.documentElement.dataset.theme="light";
