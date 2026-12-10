@@ -843,7 +843,7 @@ const NAV=[
  {g:"Strategy"},
  {p:"saved",t:"Saved posts",i:"bookmark",cnt:()=>ST.saved.filter(s=>!s.cat).length||""},
  {p:"substack",t:"Substack",i:"book",cnt:()=>unreadCount()||""},
- {p:"bank",t:INSPO_NAME,i:"bulb",cnt:()=>ST.bank.filter(mineIdea).length},
+ {p:"bank",t:INSPO_NAME,i:"bulb",cnt:()=>ST.bank.filter(mineIdea).length||""},
  {p:"calendar",t:"Content calendar",i:"cal"},
  {p:"trending",t:"Trending topics",i:"flame"}
 ];
