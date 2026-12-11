@@ -1021,7 +1021,7 @@ PAGES.breakdown.bind=()=>{bindRange();bindBanner();$("#bdSort").onchange=e=>{ST.
 function savedCard(s){
   const opts=`<option value="">Not sorted</option>`+ST.folders.map(f=>`<option ${s.cat===f?"selected":""}>${esc(f)}</option>`).join("");
   return `<div class="pc" data-id="${s.id}">
-   <div class="img">${s.img?`<img src="${esc(s.img)}" alt="">`:ph(+s.id.replace(/\D/g,""),"")}${s.cat?`<span class="cat">${esc(s.cat)}</span>`:""}</div>
+   <div class="img">${s.img?`<img referrerpolicy="no-referrer" src="${esc(s.img)}" alt="">`:ph(+s.id.replace(/\D/g,""),"")}${s.cat?`<span class="cat">${esc(s.cat)}</span>`:""}</div>
    <div class="bd">
     <div class="who"><div class="av">${initials(s.author)}</div><div><b>${esc(s.author)}</b><small>${s.postedOn?"Posted "+fd(s.postedOn):"Saved "+fd(parse(s.savedOn))}</small></div>
      <a href="${esc(s.url)}" target="_blank" rel="noopener" title="Open on LinkedIn" style="margin-left:auto;color:var(--muted)">${ICON.ext}</a></div>
@@ -1056,7 +1056,7 @@ PAGES.saved=()=>{
   ${uns.length?`<div class="pgrid">${uns.map(savedCard).join("")}</div>`:`<div class="empty-state">All sorted. New saves will show up here first.</div>`}
   <div class="card-h mt2"><h3 class="h2">Folders</h3></div>
   <div class="folders">${ST.folders.map((f,fi)=>{const it=ST.saved.filter(s=>s.cat===f);const ids=it.slice(0,3).map(s=>s.img?{img:s.img}:+s.id.replace(/\D/g,""));while(ids.length<3)ids.push(fi*4+ids.length+1);
-    return `<button class="folder" data-folder="${esc(f)}"><div class="mosaic">${ids.map(i=>`<div>${i&&i.img?`<img src="${esc(i.img)}" alt="" style="width:100%;height:100%;object-fit:cover">`:ph(i)}</div>`).join("")}</div><b>${esc(f)}</b><div class="lbl">${it.length} post${it.length===1?"":"s"}</div></button>`}).join("")}
+    return `<button class="folder" data-folder="${esc(f)}"><div class="mosaic">${ids.map(i=>`<div>${i&&i.img?`<img referrerpolicy="no-referrer" src="${esc(i.img)}" alt="" style="width:100%;height:100%;object-fit:cover">`:ph(i)}</div>`).join("")}</div><b>${esc(f)}</b><div class="lbl">${it.length} post${it.length===1?"":"s"}</div></button>`}).join("")}
    <button class="folder new" id="newFolder"><div>${ICON.plus}<div>New folder</div></div></button></div>`;
 };
 PAGES.saved.bind=()=>{
@@ -1131,7 +1131,7 @@ const srcOf=b=>{const u=String(b.link||"");return /instagram\.com/i.test(u)?"Ins
 let INSPO_FIL="all";
 function inspoCard(b){const c=SER_C[b.sec]||SER_C[Object.keys(SER_C).find(k=>plSk(k)===plSk(b.sec))]||"var(--muted)";
   return `<div class="pc ic" data-ic="${b.id}">
-   <div class="img">${b.img?`<img src="${esc(b.img)}" alt="">`:ph(+b.id.replace(/\D/g,""),"")}<span class="cat" style="background:color-mix(in srgb,${c} 55%,white)">${esc(plSk(b.sec)||"No series")}</span>${b.used?`<span class="cat" style="left:auto;right:10px;background:#D2DEC8">Drafted · ${esc(b.used)}</span>`:/^not sure/i.test(b.call)?`<span class="cat" style="left:auto;right:10px;background:#F6E6BF">Not sure</span>`:/^del/i.test(b.call)?`<span class="cat" style="left:auto;right:10px;background:#F4D0D6">Asked to delete</span>`:""}</div>
+   <div class="img">${b.img?`<img referrerpolicy="no-referrer" src="${esc(b.img)}" alt="">`:ph(+b.id.replace(/\D/g,""),"")}<span class="cat" style="background:color-mix(in srgb,${c} 55%,white)">${esc(plSk(b.sec)||"No series")}</span>${b.used?`<span class="cat" style="left:auto;right:10px;background:#D2DEC8">Drafted · ${esc(b.used)}</span>`:/^not sure/i.test(b.call)?`<span class="cat" style="left:auto;right:10px;background:#F6E6BF">Not sure</span>`:/^del/i.test(b.call)?`<span class="cat" style="left:auto;right:10px;background:#F4D0D6">Asked to delete</span>`:""}</div>
    <div class="bd">
     <div class="who"><div class="av">${esc(srcOf(b).slice(0,2).toUpperCase())}</div><div><b>${esc(srcOf(b))}</b><small>Added ${fd(parse(b.date))}</small></div>
      ${b.link?`<a href="${esc(b.link)}" target="_blank" rel="noopener" title="Open the original" style="margin-left:auto;color:var(--muted)">${ICON.ext}</a>`:""}</div>
