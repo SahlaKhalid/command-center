@@ -184,6 +184,9 @@ select.sel{border:1px solid var(--line);background:var(--card);border-radius:999
 .clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;color:var(--ink2);font-size:13px}
 .notebox{background:var(--panel);border:1px dashed var(--line);border-radius:12px;padding:9px 11px;font-size:12.5px;color:var(--ink2);cursor:text;min-height:38px}
 .notebox.empty{color:var(--muted)}
+.inb .inb-t{overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;line-height:1.45}
+.inb{position:relative;padding-right:22px}.inb:not(.empty)::after{content:"";position:absolute;right:5px;bottom:5px;width:10px;height:10px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath d='M9 1L1 9M9 5L5 9' stroke='%23808080' stroke-width='1.1' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center/10px 10px}.inb:has(textarea)::after{display:none}
+.inb.open .inb-t{-webkit-line-clamp:unset}
 .notebox textarea{width:100%;border:0;background:none;outline:none;resize:vertical;min-height:54px;padding:0}
 .pc .ft{display:flex;gap:6px;align-items:center;margin-top:auto;flex-wrap:wrap}
 .pc .ft select{flex:1;min-width:0}
@@ -433,6 +436,7 @@ html[data-palette="matcha"]{--bg: #FDFCFA; --panel: #FDFCFA; --card: #FDFCFA; --
 
 .shotzone{border:1.5px dashed var(--line);border-radius:12px;padding:12px;display:flex;gap:12px;align-items:center;cursor:text;background:color-mix(in srgb,var(--pink) 35%,transparent)}
 .shotprev{width:72px;height:72px;border-radius:8px;background:var(--line2);flex:none;background-size:cover;background-position:top}
+.ic .img{position:relative}.addpic{position:absolute;right:10px;bottom:10px;border:0;border-radius:999px;padding:6px 11px;font:600 12px var(--side-font);background:rgba(255,253,249,.92);color:#2A2A24;display:inline-flex;gap:5px;align-items:center;cursor:pointer;opacity:0;transition:opacity .15s}.ic:hover .addpic,.ic .img:not(:has(img)) .addpic{opacity:1}.addpic .i{width:13px;height:13px}
 .ic .clamp{font-family:var(--side-font)}
 /* ----- phone ----- */
 .mbar{display:none}
@@ -1021,7 +1025,7 @@ PAGES.breakdown.bind=()=>{bindRange();bindBanner();$("#bdSort").onchange=e=>{ST.
 function savedCard(s){
   const opts=`<option value="">Not sorted</option>`+ST.folders.map(f=>`<option ${s.cat===f?"selected":""}>${esc(f)}</option>`).join("");
   return `<div class="pc" data-id="${s.id}">
-   <div class="img">${s.img?`<img referrerpolicy="no-referrer" src="${esc(s.img)}" alt="">`:ph(+s.id.replace(/\D/g,""),"")}${s.cat?`<span class="cat">${esc(s.cat)}</span>`:""}</div>
+   <div class="img">${s.img?`<img referrerpolicy="no-referrer" src="${esc(s.img)}" alt="" onerror="this.outerHTML=ph(${+s.id.replace(/\D/g,"")||0},'')">`:ph(+s.id.replace(/\D/g,""),"")}${s.cat?`<span class="cat">${esc(s.cat)}</span>`:""}</div>
    <div class="bd">
     <div class="who"><div class="av">${initials(s.author)}</div><div><b>${esc(s.author)}</b><small>${s.postedOn?"Posted "+fd(s.postedOn):"Saved "+fd(parse(s.savedOn))}</small></div>
      <a href="${esc(s.url)}" target="_blank" rel="noopener" title="Open on LinkedIn" style="margin-left:auto;color:var(--muted)">${ICON.ext}</a></div>
@@ -1066,7 +1070,7 @@ PAGES.saved.bind=()=>{
   document.querySelectorAll("[data-note]").forEach(el=>el.onclick=()=>{
     if(el.querySelector("textarea"))return;const s=ST.saved.find(x=>x.id===el.dataset.note);
     el.classList.remove("empty");el.innerHTML=`<textarea placeholder="Why I saved this...">${esc(s.note)}</textarea>`;
-    const ta=el.querySelector("textarea");ta.focus();ta.onblur=()=>{const v=ta.value.trim();if(v!==s.note){s.note=v;write(setMany([[`'Saved posts'!H${s._row}`,v]]),"Note saved")}route()};
+    const ta=el.querySelector("textarea");const fitT=()=>{ta.style.height="auto";ta.style.height=Math.max(80,ta.scrollHeight+4)+"px"};requestAnimationFrame(fitT);ta.oninput=()=>{ta.style.height="auto";ta.style.height=ta.scrollHeight+4+"px"};ta.focus();ta.onblur=()=>{const v=ta.value.trim();if(v!==s.note){s.note=v;write(setMany([[`'Saved posts'!H${s._row}`,v]]),"Note saved")}route()};
   });
   const nf=$("#newFolder");if(nf)nf.onclick=()=>promptModal("New folder","Folder name","",v=>addFolder(v));
   const qs=$("#qaShot");if(qs){qs.onclick=()=>qs.focus();
@@ -1127,17 +1131,17 @@ PAGES.substack.bind=()=>{
 
 /* ----- Content bank ----- */
 const mineIdea=b=>/^from (dashboard|chat|instagram|link)/i.test(b.type)&&!/^(archived|used)/i.test(b.status)&&!b.used&&!/^(not sure|del)/i.test(b.call);
-const srcOf=b=>{const u=String(b.link||"");return /instagram\.com/i.test(u)?"Instagram":/linkedin\.com|lnkd\.in/i.test(u)?"LinkedIn":/substack\.com/i.test(u)?"Substack":/tiktok\.com/i.test(u)?"TikTok":/youtu/i.test(u)?"YouTube":u?domain(u):/chat/i.test(b.type)?"Shared in chat":"Your idea"};
+const srcOf=b=>{const u=String(b.link||""),f=String(b.from||"");return /trending/i.test(f)?"Trending":/instagram\.com/i.test(u)||/instagram/i.test(b.type)?"Instagram":/saved post|linkedin post sahla saved/i.test(f)||/linkedin\.com|lnkd\.in/i.test(u)?"Saved post":/substack/i.test(f+u)?"Substack":/tiktok\.com/i.test(u)?"TikTok":/youtu/i.test(u)?"YouTube":/chat|sahla's idea|sahla's screenshot|sent by sahla|sahla saw/i.test(f+" "+b.type)?"Shared in chat":u?domain(u):"Your idea"};
 let INSPO_FIL="all";
 function inspoCard(b){const c=SER_C[b.sec]||SER_C[Object.keys(SER_C).find(k=>plSk(k)===plSk(b.sec))]||"var(--muted)";
   return `<div class="pc ic" data-ic="${b.id}">
-   <div class="img">${b.img?`<img referrerpolicy="no-referrer" src="${esc(b.img)}" alt="">`:ph(+b.id.replace(/\D/g,""),"")}<span class="cat" style="background:color-mix(in srgb,${c} 55%,white)">${esc(plSk(b.sec)||"No series")}</span>${b.used?`<span class="cat" style="left:auto;right:10px;background:#D2DEC8">Drafted · ${esc(b.used)}</span>`:/^not sure/i.test(b.call)?`<span class="cat" style="left:auto;right:10px;background:#F6E6BF">Not sure</span>`:/^del/i.test(b.call)?`<span class="cat" style="left:auto;right:10px;background:#F4D0D6">Asked to delete</span>`:""}</div>
+   <div class="img">${b.img?`<img referrerpolicy="no-referrer" src="${esc(b.img)}" alt="" onerror="this.outerHTML=ph(${+b.id.replace(/\D/g,"")||0},'')">`:ph(+b.id.replace(/\D/g,""),"")}<button class="addpic" data-ipic="${b.id}">${ICON.plus}${b.img?"Change picture":"Add picture"}</button><span class="cat" style="background:color-mix(in srgb,${c} 55%,white)">${esc(plSk(b.sec)||"No series")}</span>${b.used?`<span class="cat" style="left:auto;right:10px;background:#D2DEC8">Drafted · ${esc(b.used)}</span>`:/^not sure/i.test(b.call)?`<span class="cat" style="left:auto;right:10px;background:#F6E6BF">Not sure</span>`:/^del/i.test(b.call)?`<span class="cat" style="left:auto;right:10px;background:#F4D0D6">Asked to delete</span>`:""}</div>
    <div class="bd">
     <div class="who"><div class="av">${esc(srcOf(b).slice(0,2).toUpperCase())}</div><div><b>${esc(srcOf(b))}</b><small>Added ${fd(parse(b.date))}</small></div>
      ${b.link?`<a href="${esc(b.link)}" target="_blank" rel="noopener" title="Open the original" style="margin-left:auto;color:var(--muted)">${ICON.ext}</a>`:""}</div>
     <div class="clamp">${esc(b.first||b.idea)}</div>
     ${b.first&&b.idea&&b.first!==b.idea?`<div class="lbl" style="margin-top:6px"><b style="color:var(--ink)">Idea:</b> ${esc(b.idea)}</div>`:""}
-    <div class="notebox ${b.note?"":"empty"}" data-inote="${b.id}">${b.note?esc(b.note):"Why I saved this..."}</div>
+    <div class="notebox inb ${b.note?"":"empty"}" data-inote="${b.id}" title="Click to read or edit">${b.note?`<div class="inb-t">${esc(b.note)}</div>`:"Why I saved this..."}</div>
     <div class="ft"><button class="btn sm" data-iedit="${b.id}">Edit</button>${b.link?`<a class="btn sm" href="${esc(b.link)}" target="_blank" rel="noopener">${ICON.ext}Open</a>`:""}</div>
    </div></div>`}
 PAGES.bank=()=>{
@@ -1155,10 +1159,11 @@ PAGES.bank.bind=()=>{
   $("#addInspo").onclick=()=>inspoModal();
   document.querySelectorAll("[data-if]").forEach(b=>b.onclick=()=>{INSPO_FIL=b.dataset.if;route()});
   document.querySelectorAll("[data-iedit]").forEach(b=>b.onclick=()=>ideaModal(ST.bank.find(x=>x.id===b.dataset.iedit)));
+  document.querySelectorAll("[data-ipic]").forEach(b=>b.onclick=e=>{e.stopPropagation();picModal(ST.bank.find(x=>x.id===b.dataset.ipic))});
   document.querySelectorAll("[data-inote]").forEach(el=>el.onclick=()=>{
     if(el.querySelector("textarea"))return;const b=ST.bank.find(x=>x.id===el.dataset.inote);
     el.classList.remove("empty");el.innerHTML=`<textarea placeholder="Why I saved this...">${esc(b.note)}</textarea>`;
-    const ta=el.querySelector("textarea");ta.focus();ta.onblur=()=>{const v=ta.value.trim();if(v!==b.note){b.note=v;if(b._row)write(setMany([[`'Idea Bank'!G${b._row}`,v]]),"Note saved")}route()}});
+    const ta=el.querySelector("textarea");const fitT=()=>{ta.style.height="auto";ta.style.height=Math.max(80,ta.scrollHeight+4)+"px"};requestAnimationFrame(fitT);ta.oninput=fitT;ta.focus();ta.onblur=()=>{const v=ta.value.trim();if(v!==b.note){b.note=v;if(b._row)write(setMany([[`'Idea Bank'!G${b._row}`,v]]),"Note saved")}route()}});
 };
 /* Add idea: paste a link + an optional screenshot. The screenshot is read on this device (text recognition runs in your browser),
    so the caption's first lines fill themselves in; you can crop the picture for the card. Nothing is sent anywhere but your sheet. */
@@ -1167,6 +1172,24 @@ function loadOCR(){if(OCR_LIB)return OCR_LIB;OCR_LIB=new Promise((ok,no)=>{if(wi
 function captionFrom(text){const L=String(text).split(/\n+/).map(x=>x.trim()).filter(x=>x.length>2);
   let k=L.findIndex(x=>/\b(likes?|liked by|views?)\b/i.test(x));const body=(k>=0?L.slice(k+1):L).filter(x=>!/^(view all|add a comment|\d+\s*(comments?|[hdwm])\b|see translation|more$)/i.test(x));
   return body.join(" ").replace(/\s+/g," ").replace(/\.\.\.\s*more$/i,"…").slice(0,300).trim()}
+function picModal(b){if(!b)return;let full=null,small="",crop=null;
+  openModal(`<h3>${b.img?"Change picture":"Add picture"}</h3><p class="sub">Paste, drop or choose a screenshot. Drag over the picture part to crop it (optional).</p>
+   <div id="pShot" tabindex="0" class="shotzone"><div id="pPrev" class="shotprev" ${b.img?`style="background-image:url(${esc(b.img)})"`:""}></div><div class="lbl" id="pLbl"><b style="color:var(--ink)">Paste, drop or <span id="pPick" style="text-decoration:underline;cursor:pointer">choose</span> a screenshot</b></div><input type="file" id="pFile" accept="image/*" hidden></div>
+   <div id="pCropWrap" style="display:none;margin-top:8px"><canvas id="pCrop" style="max-width:100%;max-height:340px;border-radius:10px;cursor:crosshair;display:block"></canvas></div>
+   <div class="acts"><button class="btn" id="mNo">Cancel</button><button class="btn primary" id="mYes">Save picture</button></div>`,()=>{
+   const cv=$("#pCrop"),draw=()=>{if(!full)return;const x=cv.getContext("2d");x.drawImage(full,0,0);if(crop){x.fillStyle="rgba(0,0,0,.45)";x.fillRect(0,0,cv.width,cv.height);x.drawImage(full,crop.x,crop.y,crop.w,crop.h,crop.x,crop.y,crop.w,crop.h);x.strokeStyle="#C9687E";x.lineWidth=Math.max(3,cv.width/200);x.strokeRect(crop.x,crop.y,crop.w,crop.h)}};
+   const take=async blob=>{const url=URL.createObjectURL(blob);full=await new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=url});cv.width=full.width;cv.height=full.height;crop=null;draw();$("#pCropWrap").style.display="block";small=await shrinkShot(blob);$("#pPrev").style.backgroundImage=`url(${small})`;$("#pLbl").innerHTML="<b style='color:var(--ink)'>Screenshot added.</b> Drag over it below to crop."};
+   $("#pShot").onclick=e=>{if(e.target.id==="pPick")$("#pFile").click();else $("#pShot").focus()};$("#pFile").onchange=e=>{const f=e.target.files[0];if(f)take(f)};
+   const onP=e=>{const it=[...(e.clipboardData||{}).items||[]].find(i=>i.type.startsWith("image/"));if(it){e.preventDefault();take(it.getAsFile())}};document.addEventListener("paste",onP);
+   $("#pShot").ondragover=e=>e.preventDefault();$("#pShot").ondrop=e=>{e.preventDefault();const f=[...e.dataTransfer.files].find(f=>f.type.startsWith("image/"));if(f)take(f)};
+   let st=null;const pt=e=>{const r=cv.getBoundingClientRect(),p=e.touches?e.touches[0]:e;return {x:(p.clientX-r.left)*cv.width/r.width,y:(p.clientY-r.top)*cv.height/r.height}};
+   cv.onmousedown=cv.ontouchstart=e=>{if(!full)return;e.preventDefault();st=pt(e)};cv.onmousemove=cv.ontouchmove=e=>{if(!st)return;e.preventDefault();const q=pt(e);crop={x:Math.min(st.x,q.x),y:Math.min(st.y,q.y),w:Math.abs(q.x-st.x),h:Math.abs(q.y-st.y)};draw()};
+   window.onmouseup=cv.ontouchend=async()=>{if(!st)return;st=null;if(!crop||crop.w<20||crop.h<20){crop=null;draw();return}const c=document.createElement("canvas");c.width=crop.w;c.height=crop.h;c.getContext("2d").drawImage(full,crop.x,crop.y,crop.w,crop.h,0,0,crop.w,crop.h);small=await shrinkShot(await new Promise(ok=>c.toBlob(ok,"image/png")));$("#pPrev").style.backgroundImage=`url(${small})`};
+   $("#mNo").onclick=()=>{document.removeEventListener("paste",onP);closeModal()};
+   $("#mYes").onclick=()=>{if(!small)return toast("Add a screenshot first");document.removeEventListener("paste",onP);b.img=small;closeModal();route();
+     const c=plCell("Idea Bank","Picture",b._row);if(!c)return toast('Add a "Picture" column to the Idea Bank tab first');write(setMany([[c,small]]),"Picture saved")};
+  });
+}
 function inspoModal(pre){pre=pre||{};let sec=pre.sec||"",shotFull=null,shotSmall=pre.img||"",crop=null;
   openModal(`<h3>Add idea</h3><p class="sub">Paste the link, add a screenshot if you like, and say why. It lands in ${INSPO_NAME} and your Idea Bank tab.</p>
    <div class="f"><label>Link</label><input class="input" id="nLink" value="${esc(pre.link||"")}" placeholder="Instagram, TikTok, an article… any link"></div>
