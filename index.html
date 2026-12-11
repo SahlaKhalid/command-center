@@ -1028,7 +1028,7 @@ function savedCard(s){
     <div class="clamp">${esc(s.text)}</div>
     <div class="notebox ${s.note?"":"empty"}" data-note="${s.id}">${s.note?esc(s.note):"Why I saved this..."}</div>
     <div class="ft"><select class="sel" data-cat="${s.id}">${opts}</select>
-     <button class="btn sm" data-send="saved:${s.id}" title="Send to content bank">${ICON.bulb}Content bank</button>
+     <button class="btn sm" data-send="saved:${s.id}" title="Send to Content Inspo">${ICON.bulb}Content Inspo</button>
      ${s.url?`<button class="btn sm" data-unsave="${s.id}" title="Opens the post on LinkedIn so you can click Unsave there, and hides it here">${ICON.x}Open to unsave</button>`:""}</div>
    </div></div>`;
 }
@@ -1117,7 +1117,7 @@ PAGES.substack=()=>{
    const col=["var(--pink)","var(--sage)","var(--tan)","var(--olive)"][i%4];
    return `<div class="sc"><div class="who"><div class="wav" style="background:${col}">${initials(w.writer)}</div><div><b>${esc(w.writer)}</b><small>${esc(w.by)}</small></div><span class="tag2" style="margin-left:auto">${left} unread</span></div>
     ${p?`<h3 class="ttl"><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a></h3><p class="ex">${esc(p.ex)}</p><div class="lbl">${fd(parse(p.date))}, ${parse(p.date).getFullYear()}</div>
-     <div class="ft"><a class="btn primary sm" href="${esc(p.url)}" target="_blank" rel="noopener">${ICON.ext}Read post</a><button class="btn sm" data-read="${p.id}">${ICON.check}Mark as read</button><button class="btn sm" data-send="sub:${p.id}">${ICON.bulb}Content bank</button></div>`
+     <div class="ft"><a class="btn primary sm" href="${esc(p.url)}" target="_blank" rel="noopener">${ICON.ext}Read post</a><button class="btn sm" data-read="${p.id}">${ICON.check}Mark as read</button><button class="btn sm" data-send="sub:${p.id}">${ICON.bulb}Content Inspo</button></div>`
      :`<div class="empty-state" style="padding:20px">All caught up with ${esc(w.writer)}.</div>`}</div>`}).join("")}</div>${ws.length?"":`<div class="empty-state">No writers yet. Add a newsletter link in Settings and its posts show up within an hour or two.</div>`}`;
 };
 PAGES.substack.bind=()=>{
@@ -1435,7 +1435,7 @@ PAGES.trending=()=>{
   <div class="grid g2">${T.topics.map((t,i)=>`<div class="tc"><div style="display:flex;justify-content:space-between;align-items:center"><span class="hot" style="${t.heat==="Hot"?"":t.heat==="Rising"?"background:var(--sage);color:#4F6B3B":"background:var(--tan);color:#7a6040"}">${ICON.flame.replace('class="i"','class="i" style="width:13px;height:13px"')}${t.heat}</span><span class="ig">Instagram</span></div>
    <h3 class="h2" style="font-family:var(--sans);font-weight:600;font-size:16px">${esc(t.name)}</h3><p class="ex" style="margin:0;color:var(--ink2);font-size:13px">${esc(t.what)}</p>
    ${t.tag?`<div class="lbl">↗ ${esc(t.tag)}</div>`:""}<div class="fit">✦ <b>Your fit:</b> ${esc(t.fit)}</div>${t.hook?`<div class="hook">"${esc(t.hook)}"</div>`:""}
-   <div style="display:flex;justify-content:flex-end"><button class="btn sm" data-send="topic:${i}">${ICON.bulb}Send to content bank</button></div></div>`).join("")}</div>${T.topics.length?"":`<div class="empty-state">Topics appear after the first weekly refresh.</div>`}
+   <div style="display:flex;justify-content:flex-end"><button class="btn sm" data-send="topic:${i}">${ICON.bulb}Send to Content Inspo</button></div></div>`).join("")}</div>${T.topics.length?"":`<div class="empty-state">Topics appear after the first weekly refresh.</div>`}
   <div class="card mt2"><div class="card-h"><div><h3 class="h2">From people you follow</h3><div class="lbl">${DATA.people.length} people you follow. Nothing collects their posts automatically any more: tap the bell on their LinkedIn profile to get notified. Older posts below stay until you open them.</div></div><a class="btn sm" href="#settings">Edit list</a></div>
    ${f.length?f.map(d=>`<div class="daylabel">${d.label}</div>${d.rows.map(r=>`<div class="feed-row"><div class="thumb">${ph(r.ph)}</div><div class="tx"><div style="display:flex;gap:8px;align-items:center"><b>${esc(r.name)}</b><span class="${r.plat==="LinkedIn"?"lin":"ig"}">${r.plat==="LinkedIn"?"in":"IG"}</span></div><p>${esc(r.text||"New post")}</p></div><span class="when">${r.ago}</span><a class="btn sm" href="#" data-open="${r.id}">${ICON.ext}Open</a></div>`).join("")}`).join(""):`<div class="empty-state">You've opened everything. Tomorrow's group gets checked in the morning.</div>`}
   </div>`;
@@ -1452,7 +1452,7 @@ PAGES.settings=()=>{
   const listBlock=(title,arr,key,ph)=>`<div class="card"><div class="card-h"><h3 class="h2">${title}</h3><span class="count">${arr.length}</span></div>
    ${arr.map(x=>`<div class="set-row"><span class="grow">${esc(x)}</span><button class="btn sm" data-rm="${key}" data-v="${esc(x)}">${ICON.trash}Remove</button></div>`).join("")}
    <div style="display:flex;gap:8px;margin-top:12px"><input class="input" data-addv="${key}" placeholder="${ph}"><button class="btn primary" data-add="${key}">${ICON.plus}Add</button></div></div>`;
-  return `<div class="head"><div><h1 class="h1">Settings</h1><p class="sub">Folders, sections, writers, creators, people and the weekly Claude prompt. Removing anything always asks first.</p></div></div>
+  return `<div class="head"><div><h1 class="h1">Settings</h1><p class="sub">Folders, writers, creators, people and the weekly Claude prompt. Removing anything always asks first.</p></div></div>
   <div class="grid g2">
    <div class="card"><div class="card-h"><h3 class="h2">Your account</h3></div>
     <div class="set-row"><span class="grow">Colour palette</span><select class="sel" id="palSel"><option value="postcard" ${ST.palette!=="matcha"?"selected":""}>Postcard Pastels</option><option value="matcha" ${ST.palette==="matcha"?"selected":""}>Matcha</option></select></div>
@@ -1463,7 +1463,6 @@ PAGES.settings=()=>{
     <p class="lbl" style="margin-top:0">Runs on its own every Monday and Thursday at 10:30am IST while you're on a paid Claude plan. On the free plan, paste this into a Claude chat (with Google Sheets connected) on those days instead.</p>
     <div class="prompt">${esc(WEEKLY_PROMPT)}</div></div>
    ${listBlock("Saved post folders",ST.folders,"folders","New folder name")}
-   ${listBlock("Content bank sections",ST.bankSections,"bankSections","New section name")}
    ${listBlock("Substack writers",ST.writers,"writers","Substack link, e.g. name.substack.com")}
    ${listBlock("Instagram creators",ST.creators||[],"creators","Instagram handle or link, e.g. @gigi.yaps")}
    <div class="card"><div class="card-h"><h3 class="h2">Backup</h3></div>
@@ -1766,7 +1765,7 @@ function promptModal(title,label,val,done){
 }
 function ideaModal(b,fromLabel){
   const isNew=!b.id;let sec=b.sec||ST.bankSections[0];
-  openModal(`<h3>${isNew?(fromLabel?"Send to content bank":"New idea"):"Edit idea"}</h3>${fromLabel?`<p class="sub">From ${esc(fromLabel)}</p>`:""}
+  openModal(`<h3>${isNew?(fromLabel?"Send to Content Inspo":"New idea"):"Edit idea"}</h3>${fromLabel?`<p class="sub">From ${esc(fromLabel)}</p>`:""}
    <div class="f"><label>Which section?</label><div class="opts" id="secOpts">${ST.bankSections.map(s=>`<button class="opt ${s===sec?"on":""}" data-s="${esc(s)}">${esc(s)}</button>`).join("")}</div></div>
    <div class="f"><label>Idea</label><textarea class="input" id="iIdea" rows="3">${esc(b.idea||"")}</textarea></div>
    <div class="f"><label>Link to what you were reading</label><input class="input" id="iLink" value="${esc(b.link||"")}"></div>
@@ -1829,7 +1828,7 @@ function searchAll(q){
   q=q.toLowerCase();const out=[];const hit=s=>String(s||"").toLowerCase().includes(q);
   ST.saved.forEach(s=>{if(hit(s.text)||hit(s.author)||hit(s.note))out.push(["bookmark","Saved post · "+(s.cat||"Not sorted"),s.text,()=>{ST.openFolder=s.cat||null;go("saved")}])});
   DATA.substack.forEach(w=>w.posts.forEach(p=>{if(hit(p.title)||hit(w.writer))out.push(["book","Substack · "+w.writer,p.title,()=>go("substack")])}));
-  ST.bank.forEach(b=>{if(hit(b.idea)||hit(b.note))out.push(["bulb","Content bank · "+b.sec,b.idea,()=>go("bank")])});
+  ST.bank.forEach(b=>{if(hit(b.idea)||hit(b.note))out.push(["bulb","Content Inspo · "+b.sec,b.idea,()=>go("bank")])});
   ST.pipeline.forEach(p=>{if(hit(p.title))out.push(["cal","Content calendar · "+p.stage,p.title,()=>{ST.calView="list";go("calendar")}])});
   DATA.posts.forEach(p=>{if(hit(p.title))out.push(["grid","Your post · "+fd(p.date),p.title,()=>go("breakdown")])});
   DATA.trend.topics.forEach(t=>{if(hit(t.name)||hit(t.what))out.push(["flame","Trending topic",t.name,()=>go("trending")])});
