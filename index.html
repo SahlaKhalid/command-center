@@ -777,7 +777,7 @@ const fd=d=>{d=new Date(d);return MON[d.getMonth()]+" "+d.getDate()};
 const iso=d=>{d=new Date(d);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const parse=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
 const er=p=>(p.reactions+p.comments+p.reposts+p.saves+p.sends)/p.impressions;
-const pct=x=>(x*100).toFixed(1)+"%";
+const pct=x=>isFinite(x)?(x*100).toFixed(1)+"%":"–";
 const initials=n=>n.split(/[\s(]+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase();
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2200)}
 const ph=(i,label)=>`<div class="ph phi" style="background-image:url(img/ph${Math.abs(i|0)%6}.jpg)">${label?`<span class="phl">${esc(label)}</span>`:""}</div>`;
@@ -898,7 +898,7 @@ function exportCSV(){
 function sortPosts(a,mode){
   const b=[...a];
   if(mode==="latest")b.sort((x,y)=>y.date-x.date);
-  else if(mode==="er")b.sort((x,y)=>er(y)-er(x));
+  else if(mode==="er")b.sort((x,y)=>(er(y)||0)-(er(x)||0));
   else b.sort((x,y)=>y.impressions-x.impressions);
   return b;
 }
