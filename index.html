@@ -1470,6 +1470,15 @@ PAGES.trending.bind=()=>{
 };
 
 /* ----- Settings ----- */
+function laterCard(){
+  const L=(DATA.connect||[]).filter(p=>/^later$/i.test(p.status));
+  return `<div class="card mt"><div class="card-h"><div><h3 class="h2">People to connect with later</h3><div class="lbl">Someone you want to know, but not yet: comment on their posts first, then tap Ready. They join your Connect sets from the next set on.</div></div><span class="count">${L.length}</span></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><input class="input" id="clName" placeholder="Name" style="flex:1;min-width:140px"><input class="input" id="clCo" placeholder="Company" style="flex:1;min-width:130px"><input class="input" id="clTitle" placeholder="Their role, e.g. Content Lead" style="flex:1.4;min-width:160px"></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><input class="input" id="clUrl" placeholder="LinkedIn profile link (optional)" style="flex:1.4;min-width:200px"><input class="input" id="clWhy" placeholder="Why later? e.g. comment on 2 posts first" style="flex:2;min-width:220px"><button class="btn primary" id="clAdd">${ICON.plus}Add</button></div>
+   <div class="lbl" style="margin:-4px 0 12px">Saves a row in your Connect - People tab marked "Later". Nothing opens or reads LinkedIn.</div>
+   ${L.length?L.map(p=>`<div class="set-row"><span class="grow"><b>${esc(p.name)}</b> <span class="lbl">${esc(p.title)}${p.company?" · "+esc(p.company):""}</span>${p.why?`<div class="lbl">${esc(p.why)}</div>`:""}</span>${/linkedin\.com\/in\//i.test(p.url)?`<a class="btn sm" href="${esc(p.url)}" target="_blank" rel="noopener">${ICON.ext}Profile</a>`:""}<button class="btn sm" data-ready="${p._row}">Ready to connect</button></div>`).join("")
+    :`<div class="empty-state" style="padding:16px">No one saved for later yet. Add someone above, or tap Later on anyone in your Connect sets.</div>`}</div>`;
+}
 PAGES.settings=()=>{
   const g=rotation(),dn=["Mon","Tue","Wed","Thu","Fri"],td=TODAY.getDay()-1;
   const listBlock=(title,arr,key,ph)=>`<div class="card"><div class="card-h"><h3 class="h2">${title}</h3><span class="count">${arr.length}</span></div>
@@ -1495,7 +1504,8 @@ PAGES.settings=()=>{
   <div class="card mt"><div class="card-h"><div><h3 class="h2">People you follow</h3><div class="lbl">Everyone marked "Track in dashboard = Yes" in your Engagement tab. To see their new posts, follow them and tap the bell on their LinkedIn profile.</div></div><span class="count">${DATA.people.length}</span></div>
    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><input class="input" id="apName" placeholder="Name" style="flex:1;min-width:150px"><input class="input" id="apUrl" placeholder="LinkedIn profile link (linkedin.com/in/…)" style="flex:2;min-width:220px"><input class="input" id="apWho" placeholder="Who they are (optional)" style="flex:2;min-width:180px"><button class="btn primary" id="apAdd">${ICON.plus}Add</button></div>
    <div class="lbl" style="margin:-4px 0 12px">Only saves the link you paste into your Engagement tab. Nothing opens or reads LinkedIn. Your Engage groups rebalance on their own.</div>
-   <div style="display:flex;flex-wrap:wrap;gap:6px">${(DATA.peopleRows||[]).map(p=>`<span class="tag2">${esc(p.name)}<button data-rmp="${p._row}" title="Remove ${esc(p.name)}" aria-label="Remove ${esc(p.name)}" style="border:0;background:none;cursor:pointer;padding:0 0 0 6px;font-size:14px;line-height:1;color:var(--muted)">×</button></span>`).join("")}</div></div>`;
+   <div style="display:flex;flex-wrap:wrap;gap:6px">${(DATA.peopleRows||[]).map(p=>`<span class="tag2">${esc(p.name)}<button data-rmp="${p._row}" title="Remove ${esc(p.name)}" aria-label="Remove ${esc(p.name)}" style="border:0;background:none;cursor:pointer;padding:0 0 0 6px;font-size:14px;line-height:1;color:var(--muted)">×</button></span>`).join("")}</div></div>
+  ${laterCard()}`;
 };
 PAGES.settings.bind=()=>{
   $("#copyP").onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(WEEKLY_PROMPT):Promise.reject()).then(()=>toast("Prompt copied"),()=>toast("Select the text and copy it"))};
@@ -1530,6 +1540,15 @@ PAGES.settings.bind=()=>{
     const row=H.length?H.map(h=>vals[h]??""):[name,url,who,"","Weekly","Yes","","","","Added in dashboard on "+isoD(TODAY),"Yes"];
     const p={_row:null,name,url,who,topics:""};DATA.peopleRows.push(p);DATA.people.push(name);route();
     write(addRow("Engagement",row).then(r=>{if(r)p._row=r}),`Added ${name}`)};
+  document.querySelectorAll("[data-ready]").forEach(b=>b.onclick=()=>{const p=(DATA.connect||[]).find(x=>x._row===+b.dataset.ready);if(!p)return;p.status="Not contacted";route();
+    write(setMany([[`'Connect - People'!H${p._row}`,"Not contacted"]]),`${p.name} is back in your Connect sets`)});
+  const cl=$("#clAdd");if(cl)cl.onclick=()=>{const name=$("#clName").value.trim(),company=$("#clCo").value.trim(),title=$("#clTitle").value.trim(),raw=$("#clUrl").value.trim(),why=$("#clWhy").value.trim();
+    if(!name)return toast("Add their name");let url="";if(raw){const m=raw.match(/(?:https?:\/\/)?(?:[\w-]+\.)?linkedin\.com\/in\/[^\s?#\/]+/i);if(!m)return toast("Paste a LinkedIn profile link (linkedin.com/in/…) or leave it empty");url=(/^https?:/i.test(m[0])?m[0]:"https://"+m[0]).replace(/^http:/i,"https:")}
+    if((DATA.connect||[]).some(p=>p.name.toLowerCase()===name.toLowerCase()&&p.company.toLowerCase()===company.toLowerCase()))return toast("Already in your Connect - People tab");
+    const H=DATA.heads&&DATA.heads["Connect - People"]||[],vals={"Company":company,"Linked role (or none)":"none (later)","Name":name,"Title":title,"Type":"","LinkedIn":url,"Why this person":why,"Outreach status":"Later","Date added":isoD(TODAY),"My notes":"Added in dashboard on "+isoD(TODAY)};
+    const row=H.length?H.map(h=>vals[h]??""):[company,"none (later)",name,title,"",url,why,"Later","","",isoD(TODAY),"Added in dashboard on "+isoD(TODAY)];
+    const p={_row:null,company,name,title,url,why,status:"Later",last:null};(DATA.connect=DATA.connect||[]).push(p);route();
+    write(addRow("Connect - People",row).then(r=>{if(r){p._row=r;route()}}),`Saved ${name} for later`)};
   $("#bk").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(ST,null,2)],{type:"application/json"}));a.download="command-center-backup-"+iso(new Date())+".json";a.click()};
   
 };
@@ -1657,15 +1676,26 @@ function connectPick(){
     ids=pick;try{localStorage.setItem(key,JSON.stringify(ids))}catch(e){}}
   return ids.map(r=>c.find(p=>p._row===r)).filter(Boolean);
 }
+let CON_OFF=0;
+function connectSets(){
+  // Set 1 is today's 5. The rest of "Not contacted" follow in sets of 5, mixing companies so one set isn't all the same team.
+  const c=DATA.connect||[],today=connectPick(),ids=today.map(p=>p._row);
+  const byCo={};c.filter(p=>/^not contacted$/i.test(p.status)&&!/name not public/i.test(p.name)&&!ids.includes(p._row)).forEach(p=>(byCo[p.company]=byCo[p.company]||[]).push(p));
+  const qs=Object.values(byCo),pool=[];while(qs.some(q=>q.length))qs.forEach(q=>{if(q.length)pool.push(q.shift())});
+  const sets=[today];for(let i=0;i<pool.length;i+=5)sets.push(pool.slice(i,i+5));return sets;
+}
 function connectCard(){
-  const c=DATA.connect||[],today=connectPick(),d=(TODAY.getDay()+6)%7;
-  const open=today.filter(p=>/^not contacted$/i.test(p.status));
+  const c=DATA.connect||[],d=(TODAY.getDay()+6)%7,sets=connectSets();
+  CON_OFF=Math.max(0,Math.min(CON_OFF,sets.length-1));
+  const list=sets[CON_OFF],first=CON_OFF===0;
+  const open=list.filter(p=>/^not contacted$/i.test(p.status));
   const waiting=c.filter(p=>/^request sent$/i.test(p.status));
   const left=c.filter(p=>/^not contacted$/i.test(p.status)).length;
-  return `<div class="card mt"><div class="card-h"><div><h3 class="h2">Connect today</h3><div class="lbl">5 people a weekday from your Connect - People tab (${left} left). Open their LinkedIn, write your own note, send the request, then tap Sent.</div></div><span class="count">${open.length}</span></div>
-   ${today.length?today.map(p=>{const done=!/^not contacted$/i.test(p.status);return `<div class="set-row"><span class="grow" style="${done?"text-decoration:line-through;color:var(--muted)":""}"><b>${esc(p.name)}</b> <span class="lbl">${esc(p.title)}${p.company?" · "+esc(p.company):""}</span>${p.why&&!done?`<div class="lbl">${esc(p.why)}</div>`:""}</span>
-     ${done?`<span class="lbl">${esc(p.status)}</span>`:`${/linkedin\.com/i.test(p.url)?`<a class="btn sm" href="${esc(p.url)}" target="_blank" rel="noopener">${ICON.ext}${/\/in\//.test(p.url)?"Profile":"Find on LinkedIn"}</a>`:""}<button class="btn sm" data-sent="${p._row}">Sent</button><button class="btn sm" data-skip="${p._row}" style="opacity:.7">Skip</button>`}</div>`}).join("")
-    :`<div class="empty-state" style="padding:16px">${d>4?"Weekend: no requests today.":"Everyone in Connect - People has been contacted. Add more people there."}</div>`}
+  const nav=(dir,dis)=>`<button class="iconbtn" style="width:30px;height:30px${dis?";opacity:.35;cursor:default":""}" data-conm="${dir}" ${dis?"disabled":""} title="${dir<0?"Previous set":"Next set"}">${dir<0?"‹":"›"}</button>`;
+  return `<div class="card mt"><div class="card-h"><div><div style="display:flex;align-items:center;gap:8px">${nav(-1,first)}<h3 class="h2">${first?"Connect today":"Next up"} · Set ${CON_OFF+1} of ${sets.length}</h3><span class="count">${open.length}</span></div><div class="lbl" style="margin-top:6px">${first?`5 people a weekday from your Connect - People tab (${left} left). Open their LinkedIn, write your own note, send the request, then tap Sent. Not the right person yet? Tap Later.`:`More people from your Connect - People tab, 5 at a time. Send any you like today; the rest wait for their own day.`}</div></div>${nav(1,CON_OFF>=sets.length-1)}</div>
+   ${list.length?list.map(p=>{const done=!/^not contacted$/i.test(p.status);return `<div class="set-row"><span class="grow" style="${done?"text-decoration:line-through;color:var(--muted)":""}"><b>${esc(p.name)}</b> <span class="lbl">${esc(p.title)}${p.company?" · "+esc(p.company):""}</span>${p.why&&!done?`<div class="lbl">${esc(p.why)}</div>`:""}</span>
+     ${done?`<span class="lbl">${esc(p.status)}</span>`:`${/linkedin\.com/i.test(p.url)?`<a class="btn sm" href="${esc(p.url)}" target="_blank" rel="noopener">${ICON.ext}${/\/in\//.test(p.url)?"Profile":"Find on LinkedIn"}</a>`:""}<button class="btn sm" data-sent="${p._row}">Sent</button><button class="btn sm" data-later="${p._row}" title="Keep them for when you've built some rapport">Later</button><button class="btn sm" data-skip="${p._row}" style="opacity:.7">Skip</button>`}</div>`}).join("")
+    :`<div class="empty-state" style="padding:16px">${first&&d>4?"Weekend: no requests today. Tap › to look ahead.":"Everyone in Connect - People has been contacted. Add more people there."}</div>`}
    ${waiting.length?`<div class="lbl" style="margin-top:14px">Waiting for them to accept (${waiting.length}). When someone accepts, tap Accepted: they move to your Engage list.</div>
      ${waiting.map(p=>`<div class="set-row"><span class="grow">${esc(p.name)} <span class="lbl">${esc(p.company)}${p.last?" · sent "+fd(p.last):""}</span></span><button class="btn sm" data-acc="${p._row}">Accepted</button><button class="btn sm" data-noacc="${p._row}" style="opacity:.7">No reply</button></div>`).join("")}`:""}</div>`;
 }
@@ -1673,6 +1703,8 @@ function bindConnect(){
   const P=r=>(DATA.connect||[]).find(x=>x._row===+r);
   document.querySelectorAll("[data-sent]").forEach(b=>b.onclick=()=>{const p=P(b.dataset.sent);if(!p)return;const nf=new Date(TODAY);nf.setDate(nf.getDate()+7);p.status="Request sent";p.last=new Date(TODAY);route();
     write(setMany([[`'Connect - People'!H${p._row}`,"Request sent"],[`'Connect - People'!I${p._row}`,isoD(TODAY)],[`'Connect - People'!J${p._row}`,isoD(nf)]]),"Marked as sent")});
+  document.querySelectorAll("[data-conm]").forEach(b=>b.onclick=()=>{CON_OFF+=+b.dataset.conm;const y=window.scrollY;route();window.scrollTo(0,y)});
+  document.querySelectorAll("[data-later]").forEach(b=>b.onclick=()=>{const p=P(b.dataset.later);if(!p)return;p.status="Later";route();write(setMany([[`'Connect - People'!H${p._row}`,"Later"]]),`Saved ${p.name} for later. Find them in Settings.`)});
   document.querySelectorAll("[data-skip]").forEach(b=>b.onclick=()=>{const p=P(b.dataset.skip);if(!p)return;p.status="Skipped";route();write(setMany([[`'Connect - People'!H${p._row}`,"Skipped"]]),"Skipped")});
   document.querySelectorAll("[data-noacc]").forEach(b=>b.onclick=()=>{const p=P(b.dataset.noacc);if(!p)return;p.status="No reply";route();write(setMany([[`'Connect - People'!H${p._row}`,"No reply"]]),"Marked no reply")});
   document.querySelectorAll("[data-acc]").forEach(b=>b.onclick=()=>{const p=P(b.dataset.acc);if(!p)return;p.status="Connected";route();
