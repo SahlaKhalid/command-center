@@ -1286,7 +1286,9 @@ function planCall(v){v=String(v||"").trim();return /^keep/i.test(v)?"keep":/^(no
 const PL_CALL={keep:"Keep",unsure:"Not sure",delete:"Delete"};
 let PL_TABSTYLE="b";
 const PL_MON=["January","February","March","April","May","June","July","August","September","October","November","December"];
-let PLUI={tab:"draft",fil:"all",m:null};try{PLUI=Object.assign(PLUI,JSON.parse(localStorage.getItem("scc-plan-ui")||"{}"))}catch(e){}
+let PLUI={tab:"ideas",fil:"all",m:null};try{PLUI=Object.assign(PLUI,JSON.parse(localStorage.getItem("scc-plan-ui")||"{}"))}catch(e){}
+if(PLUI.tab==="draft"||PLUI.tab==="idea")PLUI.tab="ideas";
+const plTabOf=i=>i.kind==="draft"||i.kind==="idea"?"ideas":i.kind;
 function plKeep(){try{localStorage.setItem("scc-plan-ui",JSON.stringify(PLUI))}catch(e){}}
 function colL(n){let s="";n++;while(n){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s}
 function plCell(tab,head,row){const i=(DATA.heads[tab]||[]).indexOf(head);return i<0?null:`'${tab}'!${colL(i)}${row}`}
@@ -1316,11 +1318,11 @@ PAGES.plan=()=>{
   const all=DATA.plan||[];
   const listable=all.filter(i=>!(i.kind==="draft"&&/^posted$/i.test(i.stage)));
   const parked=i=>i.call==="unsure"||i.call==="delete";
-  const inTab=i=>PLUI.tab==="unsure"?i.call==="unsure":PLUI.tab==="delete"?i.call==="delete":i.kind===PLUI.tab&&!parked(i);
+  const inTab=i=>PLUI.tab==="unsure"?i.call==="unsure":PLUI.tab==="delete"?i.call==="delete":plTabOf(i)===PLUI.tab&&!parked(i);
   const base=listable.filter(inTab),series=[...new Set(base.map(i=>plSk(i.series)))].filter(Boolean).sort((a,b)=>plOrd(a)-plOrd(b));
   if(PLUI.fil!=="all"&&!series.includes(PLUI.fil))PLUI.fil="all";
   const list=base.filter(i=>PLUI.fil==="all"||plSk(i.series)===PLUI.fil);
-  const cnt=k=>listable.filter(i=>k==="unsure"?i.call==="unsure":k==="delete"?i.call==="delete":i.kind===k&&!parked(i)).length;
+  const cnt=k=>listable.filter(i=>k==="unsure"?i.call==="unsure":k==="delete"?i.call==="delete":plTabOf(i)===k&&!parked(i)).length;
   const decided=listable.filter(i=>i.call).length;
   if(!PLUI.m)PLUI.m=[TODAY.getFullYear(),TODAY.getMonth()];
   const [y,m]=PLUI.m,first=new Date(y,m,1),lead=(first.getDay()+6)%7,nd=new Date(y,m+1,0).getDate(),ti=iso(TODAY);
@@ -1343,7 +1345,7 @@ PAGES.plan=()=>{
    ${stat("c-olive",3,"var(--olive-d)","check","Posted",posted.length,"","All time in tracker")}
   </div>
   <div class="pl-wrap"><div>
-   <div class="pl-tabs v-${PL_TABSTYLE}" id="plTabs"><div class="pl-tg">${[["draft","Drafted posts"],["idea","Ideas, not drafted"],["theme","Themes & frameworks"]].map(([k,l])=>`<button data-pt="${k}" class="${PLUI.tab===k?"on":""}">${l}<span class="n">${cnt(k)}</span></button>`).join("")}</div><div class="pl-tg pl-tg2">${[["unsure","Not sure"],["delete","Asked to delete"]].map(([k,l])=>`<button data-pt="${k}" class="${PLUI.tab===k?"on":""}">${l}<span class="n">${cnt(k)}</span></button>`).join("")}</div></div>
+   <div class="pl-tabs v-${PL_TABSTYLE}" id="plTabs"><div class="pl-tg">${[["ideas","Post Ideas"],["theme","Themes & frameworks"]].map(([k,l])=>`<button data-pt="${k}" class="${PLUI.tab===k?"on":""}">${l}<span class="n">${cnt(k)}</span></button>`).join("")}</div><div class="pl-tg pl-tg2">${[["unsure","Not sure"],["delete","Asked to delete"]].map(([k,l])=>`<button data-pt="${k}" class="${PLUI.tab===k?"on":""}">${l}<span class="n">${cnt(k)}</span></button>`).join("")}</div></div>
    <div class="pl-fil">${["all",...series].map(x=>`<button data-pf="${esc(x)}" class="${PLUI.fil===x?"on":""}">${x==="all"?"All series":esc(x)}</button>`).join("")}</div>
    ${PLUI.tab==="delete"?`<p class="sub" style="margin:0 0 10px">Everything you've asked to delete. Nothing is gone yet: in your sheet and drafts doc these sit at the bottom of their tab, marked "(Asked to delete)", until you confirm in chat. Click Delete again to take one off this list.</p>`:PLUI.tab==="unsure"?`<p class="sub" style="margin:0 0 10px">Your maybes. In the sheet and drafts doc they sit at the bottom of their tab, marked "(Not sure)".</p>`:""}
    ${list.length?list.map(plCard).join(""):`<div class="nothing">Nothing here.</div>`}
@@ -1381,7 +1383,7 @@ PAGES.plan.bind=()=>{
       if(g.personal)return plAddPersonal(day);const i=byK(g.k);if(i&&i.kind!=="theme")setDate(i,day)}});
 };
 function plJump(key){const i=(DATA.plan||[]).find(x=>x.key===key);if(!i)return;
-  PLUI.tab=i.call==="unsure"?"unsure":i.call==="delete"?"delete":i.kind;PLUI.fil="all";plKeep();plRefresh();
+  PLUI.tab=i.call==="unsure"?"unsure":i.call==="delete"?"delete":plTabOf(i);PLUI.fil="all";plKeep();plRefresh();
   const c=document.querySelector(`[data-pk="${key}"]`);if(!c)return toast("That one has been posted, so it isn't in the lists");
   c.scrollIntoView({behavior:"smooth",block:"center"});c.classList.add("pl-flash");setTimeout(()=>c.classList.remove("pl-flash"),2200)}
 async function plAddPersonal(day){
