@@ -1482,8 +1482,8 @@ function plJump(key){const i=(DATA.plan||[]).find(x=>x.key===key);if(!i)return;
   const c=document.querySelector(`[data-pk="${key}"]`);if(!c)return toast("That one has been posted, so it isn't in the lists");
   c.scrollIntoView({behavior:"smooth",block:"center"});c.classList.add("pl-flash");setTimeout(()=>c.classList.remove("pl-flash"),2200)}
 async function plAddPersonal(day){
-  const H=DATA.heads["Post Pipeline"]||[],ids=(DATA.plan||[]).map(i=>i.id).filter(x=>/^P-E\d+$/.test(x)).map(x=>+x.slice(3));
-  const n=(ids.length?Math.max(...ids):0)+1,id="P-E"+n;
+  const H=DATA.heads["Post Pipeline"]||[],ids=(DATA.plan||[]).map(i=>i.id).filter(x=>/^PL?-E\d+$/.test(x)).map(x=>+x.replace(/^PL?-E/,""));
+  const n=(ids.length?Math.max(...ids):0)+1,id="PL-E"+n;
   const vals={"Post ID":id,"Series":"PL Personal","Episode":String(n),"Working title / hook":"Personal post (yours to write)","Format":"Text","Stage":"Idea","Who":(typeof MYNAME!=="undefined"&&MYNAME)||"","Planned post date":day};
   const item={key:"new"+Date.now(),kind:"draft",tab:"Post Pipeline",row:null,id,series:"PL Personal",theme:"",title:vals["Working title / hook"],format:"Text",stage:"Idea",link:"",date:day,posted:"",summary:"",call:"",note:"",reply:""};
   DATA.plan.push(item);plRefresh();
@@ -1669,7 +1669,7 @@ function weekStart(d){d=new Date(d);const k=(d.getDay()+6)%7;d.setHours(0,0,0,0)
 function nextMonRun(h,m){const d=new Date(TODAY);const k=(8-d.getDay())%7;d.setDate(d.getDate()+k);d.setHours(h,m,0,0);if(d<=TODAY)d.setDate(d.getDate()+7);return d.toLocaleDateString([],{weekday:"short",day:"numeric",month:"short"})}
 function thenNote(task,it){
   if(it&&it.choices&&it.choices.length)return it.answer?`I act on “${esc(it.answer)}” on ${nextMonRun(10,12)}, 10:12. Sooner? Say ${"<b style=\"color:var(--ink)\">“"+esc(it.answer)+"”</b>"} in a Claude chat.`:`Pick an answer here. I act on it on ${nextMonRun(10,12)}, 10:12. Sooner? Tell me your answer in a Claude chat.`;
-  const t=String(task),id=(t.match(/\bS\d-[A-Z]*\d+\b/)||[])[0],ser=(t.match(/\bS\d\b/)||[])[0];
+  const t=String(task),id=(t.match(/\b(?:S\d|PL)-(?:T\d+-)?E\d+\b/)||[])[0],ser=(t.match(/\bS\d\b/)||[])[0];
   const q=s=>`<b style="color:var(--ink)">“${esc(s)}”</b>`;
   if(/homework/i.test(t))return `I finish the draft on ${nextMonRun(10,12)}, 10:12. Sooner? Say ${q("homework done for "+(id||"<Post ID>"))} in a Claude chat and paste your screenshots.`;
   if(/approve|theme|pick one/i.test(t))return `I pick up your choice on ${nextMonRun(10,12)}, 10:12. Sooner? Say ${q((ser||"S1")+(/lab|company/i.test(t)?": <company> approved":" approved"))} in a Claude chat.`;
@@ -1895,8 +1895,8 @@ function bindPosted(){
     const btn=$("#psAdd");btn.disabled=true;btn.textContent="Logging…";
     if(w.value==="new"){
       const title=$("#psTitle").value.trim()||"Personal post";
-      const n=(DATA.pipeline||[]).filter(p=>/^P-E\d+/i.test(p.id)).reduce((a,p)=>Math.max(a,+(p.id.match(/\d+/)||[0])[0]),0)+1;
-      const id="P-E"+n,row=[id,"PL Personal","",String(n),title,"Text","","Posted","",MYNAME||"Me","","","",date,url,""];
+      const n=(DATA.pipeline||[]).filter(p=>/^PL?-E\d+/i.test(p.id)).reduce((a,p)=>Math.max(a,+(p.id.match(/\d+/)||[0])[0]),0)+1;
+      const id="PL-E"+n,row=[id,"PL Personal","",String(n),title,"Text","","Posted","",MYNAME||"Me","","","",date,url,""];
       write(addRow("Post Pipeline",row).then(r=>{DATA.pipeline.push({id,_row:r,title,series:"PL Personal",stage:"Posted",due:"",url});LASTLOG={id,title};route()}),`Logged as ${id}`);
     }else{
       const p=DATA.pipeline.find(x=>x._row===+w.value);if(!p)return;
