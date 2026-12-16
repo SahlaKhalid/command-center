@@ -993,6 +993,105 @@ function gauge(val,goal){
   <text x="110" y="96" text-anchor="middle" font-family="Fraunces,serif" font-size="30" fill="var(--ink)">${Math.round(val/goal*100)}%</text></svg>`;
 }
 
+
+/* Best time to post: from your posts in the last 90 days (skipping ones under 3 days old, still growing).
+   The post time comes from the post's own link (LinkedIn's post number holds the moment it went out), shown in your local time. */
+function bestTime(){
+  const cut=new Date(+DATA.dataAsOf-90*DAY),fresh=new Date(+DATA.dataAsOf-3*DAY);
+  const ps=DATA.posts.filter(p=>p.date>=cut&&p.date<=fresh&&p.impressions).map(p=>{const t=postedFromId(p.url);return Object.assign({},p,{at:t,dow:(t||p.date).getDay()})});
+  if(ps.length<3)return null;
+  const byDay=[0,1,2,3,4,5,6].map(d=>{const g=ps.filter(p=>p.dow===d);return {d,n:g.length,avg:g.length?g.reduce((a,p)=>a+p.impressions,0)/g.length:0}});
+  const best=byDay.filter(x=>x.n).sort((a,b)=>b.avg-a.avg).slice(0,2).map(x=>x.d).sort((a,b)=>((a+6)%7)-((b+6)%7));
+  const timed=ps.filter(p=>p.at),sorted=[...timed].sort((a,b)=>b.impressions-a.impressions),top=sorted.slice(0,Math.max(2,Math.ceil(sorted.length/2)));
+  const hrs=top.map(p=>p.at.getHours()+p.at.getMinutes()/60),h0=Math.round(Math.min(...hrs)),h1=Math.max(h0+1,Math.round(Math.max(...hrs)));
+  const wkd=ps.filter(p=>p.dow>0&&p.dow<6),wke=ps.filter(p=>p.dow===0||p.dow===6),avg=a=>a.reduce((s,p)=>s+p.impressions,0)/a.length;
+  const ratio=wkd.length&&wke.length?avg(wkd)/avg(wke):null;
+  const now=new Date();let next=null;for(let i=0;i<8&&!next;i++){const d=new Date(+TODAY+i*DAY);d.setHours(h0+1,0,0,0);if(best.includes(d.getDay())&&d>now)next=d}
+  return {ps:timed,all:ps,byDay,best,h0,h1,ratio,next};
+}
+const hLab=h=>{h=((h%24)+24)%24;return (h%12||12)+(h<12?" am":" pm")};
+let BT_STYLE={c:"var(--tan)",c2:"var(--sage)",time:"area+stack"}; // colour + how the time chart is drawn
+function btGrad(id,c){return `<linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${c}"/></linearGradient>`} // flat colour (Sahla: no gradients)
+function btDays(b,c){ // average impressions by weekday: soft gradient bars on faint grid lines
+  const DN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],order=[1,2,3,4,5,6,0];
+  const W=590,H=298,pl=36,pr=6,pt=14,pb=26,max=Math.max(...b.byDay.map(x=>x.avg),10)*1.15,y=v=>pt+(H-pt-pb)*(1-v/max),bw=(W-pl-pr)/7;
+  const ticks=[0,.25,.5,.75,1].map(t=>max*t);
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;overflow:visible"><defs>${btGrad("btg1",c)}${btGrad("btg2",`color-mix(in srgb,${c} 40%,var(--card))`)}</defs>
+   ${ticks.map(t=>`<line x1="${pl}" x2="${W-pr}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line2)"/><text x="${pl-8}" y="${y(t)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${K(t)}</text>`).join("")}
+   ${order.map((d,i)=>{const x=b.byDay[d],on=b.best.includes(d),x0=pl+i*bw+bw*.14,w=bw*.72;
+     return `${x.n?`<path d="M${x0} ${H-pb} V${y(x.avg)+8} q0 -8 8 -8 h${w-16} q8 0 8 8 V${H-pb} Z" fill="url(#${on?"btg1":"btg2"})"><title>${DN[d]}: ${Math.round(x.avg)} avg impressions · ${x.n} post${x.n===1?"":"s"}</title></path>`:""}
+      <text x="${x0+w/2}" y="${H-pb+15}" text-anchor="middle" font-size="11" fill="${on?"var(--ink)":"var(--muted)"}">${DN[d]}</text>`}).join("")}</svg>`;
+}
+const BT_BLOCKS=[["Morning","6–12",6,12],["Afternoon","12–5",12,17],["Evening","5–9",17,21],["Night","9–6",21,30]];
+const btBlock=h=>BT_BLOCKS.findIndex(x=>(h>=x[2]&&h<x[3])||(h+24>=x[2]&&h+24<x[3]));
+function btTime(b,c,kind){
+  const hr=p=>p.at.getHours()+p.at.getMinutes()/60;
+  const blocks=BT_BLOCKS.map((x,i)=>{const g=b.ps.filter(p=>btBlock(hr(p))===i);return {l:x[0],r:x[1],n:g.length,avg:g.length?g.reduce((a,p)=>a+p.impressions,0)/g.length:0}});
+  const max=Math.max(...blocks.map(x=>x.avg),10);
+  if(kind==="heat"){ // day x time-of-day grid, stronger colour = more impressions
+    const DN=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],dd=[1,2,3,4,5,6,0];
+    const cv=(d,i)=>{const g=b.ps.filter(p=>p.dow===d&&btBlock(hr(p))===i);return g.length?g.reduce((a,p)=>a+p.impressions,0)/g.length:0},cmax=Math.max(1,...dd.flatMap(d=>BT_BLOCKS.map((_,i)=>cv(d,i))));
+    const cell=(d,i)=>{const g=b.ps.filter(p=>p.dow===d&&btBlock(hr(p))===i),v=g.length?g.reduce((a,p)=>a+p.impressions,0)/g.length:0;
+      return `<div title="${g.map(p=>esc(p.title)).join(" · ")}" style="height:26px;border-radius:7px;background:${v?`color-mix(in srgb,${c} ${Math.round(30+70*Math.sqrt(v/cmax))}%,var(--card))`:"var(--line2)"};display:grid;place-items:center;font-size:11px;color:var(--ink)">${v?K(v):""}</div>`};
+    return `<div style="display:grid;grid-template-columns:36px repeat(4,1fr);gap:5px;align-items:center">
+      <span></span>${BT_BLOCKS.map(x=>`<span class="lbl" style="text-align:center;font-size:11px">${x[0]}</span>`).join("")}
+      ${dd.map((d,j)=>`<span class="lbl" style="font-size:11px">${DN[j]}</span>${BT_BLOCKS.map((_,i)=>cell(d,i)).join("")}`).join("")}</div>`;
+  }
+  if(kind==="slots"){ // 3-hour slots across the day: line only where posts went out, post count under each slot
+    const SL=[0,3,6,9,12,15,18,21],lab=h=>{const a=hLab(h).split(" "),z=hLab(h+3).split(" ");return a[1]===z[1]?`${a[0]}–${z[0]}${z[1]}`:`${a[0]}${a[1]}–${z[0]}${z[1]}`},sl=SL.map(h0=>{const g=b.ps.filter(p=>Math.floor(hr(p)/3)*3===h0);return {h0,n:g.length,avg:g.length?g.reduce((a,p)=>a+p.impressions,0)/g.length:0,t:g.map(p=>p.title)}});
+    const W=440,H=220,pl=36,pr=14,pt=22,pb=40,mx=Math.max(...sl.map(x=>x.avg),10)*1.2,bw=(W-pl-pr)/8,x=i=>pl+bw*(i+.5),y=v=>pt+(H-pt-pb)*(1-v/mx);
+    let runs=[],cur=[];sl.forEach((p,i)=>{if(p.n)cur.push(i);else{if(cur.length)runs.push(cur);cur=[]}});if(cur.length)runs.push(cur);
+    const shape=r=>{const xs=r.length===1?[x(r[0])-bw*.28,x(r[0])+bw*.28]:r.map(x),vs=r.length===1?[sl[r[0]].avg,sl[r[0]].avg]:r.map(i=>sl[i].avg);
+      const d=xs.map((xx,k)=>(k?" L":"M")+xx.toFixed(1)+" "+y(vs[k]).toFixed(1)).join("");return {d,area:d+` L${xs[xs.length-1]} ${H-pb} L${xs[0]} ${H-pb} Z`}};
+    return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;overflow:visible">
+     ${[0,.25,.5,.75,1].map(t=>`<line x1="${pl}" x2="${W-pr}" y1="${y(mx*t)}" y2="${y(mx*t)}" stroke="var(--line2)"/><text x="${pl-8}" y="${y(mx*t)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${K(mx*t)}</text>`).join("")}
+     ${runs.map(r=>{const sh=shape(r);return `<path d="${sh.area}" fill="${c}"/><path d="${sh.d}" fill="none" stroke="var(--green)" stroke-width="2" stroke-linejoin="round"/>`}).join("")}
+     ${sl.map((p,i)=>`${p.n?`<circle cx="${x(i)}" cy="${y(p.avg)}" r="3.2" fill="var(--card)" stroke="var(--green)" stroke-width="1.8"><title>${p.t.map(esc).join(" · ")}</title></circle><text x="${x(i)}" y="${y(p.avg)-10}" text-anchor="middle" font-size="11" fill="var(--ink)" stroke="var(--card)" stroke-width="4" paint-order="stroke">${K(p.avg)}</text>`:""}
+       <text x="${x(i)}" y="${H-pb+15}" text-anchor="middle" font-size="9.5" fill="${p.n?"var(--ink)":"var(--muted)"}">${lab(p.h0)}</text>
+       <text x="${x(i)}" y="${H-pb+29}" text-anchor="middle" font-size="10" fill="var(--muted)">${p.n?p.n+" post"+(p.n===1?"":"s"):"none"}</text>`).join("")}</svg>`;
+  }
+  if(kind==="area+stack")return btTime(b,c,"area")+btStack(b,c);
+  if(kind==="area"){ // impressions by time of day, drawn like the impressions chart
+    const W=590,H=220,pl=36,pr=6,pt=14,pb=26,mx=max*1.15,x=i=>pl+i*(W-pl-pr)/3,y=v=>pt+(H-pt-pb)*(1-v/mx);
+    let d="";blocks.forEach((p,i)=>{d+=(i?" L":"M")+x(i).toFixed(1)+" "+y(p.avg).toFixed(1)});
+    return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;overflow:visible"><defs><linearGradient id="btg3" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".85"/><stop offset="1" stop-color="${c}" stop-opacity=".15"/></linearGradient></defs>
+     ${[0,.25,.5,.75,1].map(t=>`<line x1="${pl}" x2="${W-pr}" y1="${y(mx*t)}" y2="${y(mx*t)}" stroke="var(--line2)"/><text x="${pl-8}" y="${y(mx*t)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${K(mx*t)}</text>`).join("")}
+     <path d="${d} L${x(3)} ${H-pb} L${x(0)} ${H-pb} Z" fill="url(#btg3)"/><path d="${d}" fill="none" stroke="var(--green)" stroke-width="2.2" stroke-linejoin="round"/>
+     ${blocks.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.avg)}" r="3.2" fill="var(--card)" stroke="var(--green)" stroke-width="1.8"/><circle cx="${x(i)}" cy="${y(p.avg)}" r="14" fill="transparent"><title>${p.l} (${p.r}): ${p.n?Math.round(p.avg).toLocaleString()+" avg impressions · "+p.n+" post"+(p.n===1?"":"s"):"no posts yet"}</title></circle><text x="${x(i)}" y="${H-8}" text-anchor="${i===0?"start":i===3?"end":"middle"}" font-size="11" fill="var(--muted)">${p.l} ${p.r}</text>`).join("")}</svg>`;
+  }
+  // "list": ranked time slots with soft gradient bars
+  return blocks.map(p=>({...p})).sort((a,b2)=>b2.avg-a.avg).map((p,i)=>`<div style="display:grid;grid-template-columns:92px 1fr 46px;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line2)">
+     <div><div style="font-size:13.5px">${p.l}</div><div class="lbl" style="font-size:11px">${p.r}</div></div>
+     <div style="height:12px;border-radius:99px;background:var(--line2);overflow:hidden"><div style="height:100%;width:${p.n?Math.max(6,Math.round(100*p.avg/max)):0}%;border-radius:99px;background:linear-gradient(90deg,color-mix(in srgb,${c} 35%,var(--card)),${c})"></div></div>
+     <div style="text-align:right;font-size:13px">${p.n?K(p.avg):"–"}<div class="lbl" style="font-size:10.5px">${p.n} post${p.n===1?"":"s"}</div></div></div>`).join("");
+}
+
+// How many posts went out in each part of the day: one bar split into sections (sizes follow the post counts).
+const BT_SLOTS=[["3–9",3,9],["9–3",9,15],["3–6pm",15,18],["6–9pm",18,21],["9–12",21,24],["12–3am",0,3]];
+function btStack(b,c){
+  const hr=p=>p.at.getHours()+p.at.getMinutes()/60,sl=BT_SLOTS.map(x=>{const g=b.ps.filter(p=>hr(p)>=x[1]&&hr(p)<x[2]);return {l:x[0],n:g.length,t:g.map(p=>p.title)}}),mx=Math.max(1,...sl.map(x=>x.n));
+  // drawn in the same 590-wide space as the charts above, so its text is exactly the same size as theirs
+  const W=590,pl=36,pr=6,gap=4,tot=sl.reduce((a,x)=>a+(x.n||1),0),unit=(W-pl-pr-gap*(sl.length-1))/tot;let x0=pl;
+  return `<svg viewBox="0 0 ${W} 52" width="100%" style="display:block;overflow:visible;margin-top:14px">${sl.map((x,i)=>{const w=(x.n||1)*unit,cx=x0+w/2,r=`<g><title>${x.l}: ${x.n} post${x.n===1?"":"s"}${x.t.length?" · "+x.t.map(esc).join(" · "):""}</title>
+     <rect x="${x0}" y="0" width="${w}" height="24" rx="${i===0||i===sl.length-1?8:2}" fill="${x.n?`color-mix(in srgb,${c} ${Math.round(45+55*x.n/mx)}%,var(--card))`:"var(--line2)"}"/>
+     <text x="${cx}" y="16" text-anchor="middle" font-size="10" fill="${x.n?"var(--ink)":"var(--muted)"}">${x.n}</text>
+     <text x="${cx}" y="44" text-anchor="middle" font-size="11" fill="var(--muted)">${x.l}</text></g>`;x0+=w+gap;return r}).join("")}</svg>`;
+}
+function bestTimeCard(){
+  const b=bestTime(),c=BT_STYLE.c;
+  if(!b)return `<div class="card mt"><div class="card-h"><h3 class="h2">Impressions by day and time</h3><span class="lbl">Last 90 days</span></div><div class="nothing">Needs at least 3 posts that are a few days old.</div></div>`;
+  const DN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],win=`${hLab(b.h0).replace(/ (am|pm)$/,b.h0<12===b.h1<12?"":" $1")}–${hLab(b.h1)}`;
+  return `<div class="card mt"><div class="card-h"><h3 class="h2">Impressions by day and time</h3><span class="lbl">Hover for details</span></div>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:start">
+    <div>${btDays(b,c)}</div>
+    <div>${btTime(b,BT_STYLE.c2||c,BT_STYLE.time)}</div>
+   </div>
+   <div style="display:flex;gap:44px;align-items:flex-end;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1px solid var(--line2)">
+    <div><div class="lbl">Best time so far</div><div class="serif" style="font-size:var(--fs-h2);margin-top:2px">${b.best.map(d=>DN[d]).join(" &amp; ")}, ${win}</div></div>
+    ${b.next?`<div><div class="lbl">Next good slot</div><div class="serif" style="font-size:var(--fs-h2);margin-top:2px">${DN[b.next.getDay()]} ${fd(b.next)}, ${hLab(b.next.getHours())}</div></div>`:""}
+    <div class="lbl" style="flex:1;min-width:240px;align-self:flex-end;padding-bottom:4px">${b.ratio&&b.ratio>1.5?`Weekday posts got ${Math.round(b.ratio)}× the impressions of weekend ones. `:""}${b.all.length<10?`Only ${b.all.length} posts so far: a hint, not a rule.`:""}</div>
+   </div></div>`;
+}
 /* ===================== PAGES ===================== */
 function greeting(){const h=new Date().getHours();return h<12?"Good morning":h<17?"Good afternoon":"Good evening"}
 function sampleBanner(){
@@ -1027,6 +1126,7 @@ PAGES.overview=()=>{
      <p class="lbl" style="text-align:center;margin:4px 0 14px">${weeks4} of ${goal} posts in 4 weeks · goal ${DATA.postingGoalPerWeek} a week</p>
      <div style="text-align:center"><a class="btn sm" href="#calendar">View calendar</a></div></div>
   </div>
+  ${bestTimeCard()}
   <div class="grid split mt topgrid">
    <div class="card"><div class="card-h"><h3 class="h2">Top content</h3><div style="display:flex;gap:8px;align-items:center"><span class="lbl">Last ${r} days</span>${sortSel("topSort",ST.topSort)}</div></div>${postTable(s.cur,5,"",ST.topSort)}</div>
    <div class="card hlcard"><div class="card-h"><h3 class="h2">Highlights</h3></div>
