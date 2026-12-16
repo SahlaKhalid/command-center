@@ -1912,7 +1912,7 @@ function statsDropCard(){
   // Recent drops: only files dropped today (one line per file), so the list never piles up.
   const files=[];b.filter(x=>sameD(x.when,TODAY)).forEach(x=>{let f=files.find(y=>y.src===x.src);if(!f)files.push(f={src:x.src,when:x.when,parts:[]});f.parts.push(x)});
   const fileStatus=f=>f.parts.some(x=>!isRead(x))?`<span class="lbl">✓ Received, waiting for Claude</span>`:f.parts.some(x=>/added|done/i.test(x.status))?`<span class="okpill">✓ Added to dashboard</span>`:`<span class="lbl">✓ Read by Claude (nothing to add)</span>`;
-  return `<div class="card mt"><div class="card-h"><div><h3 class="h2">Drop your LinkedIn files</h3><div class="lbl">Post stats: Analytics → Export. Saved posts catch-up: Settings → Data privacy → Get a copy of your data (the .zip LinkedIn emails you). Drop either here, or paste anything you copied.</div></div>
+  return `<div class="card mt"><div class="card-h"><div><h3 class="h2">Drop your LinkedIn files</h3><div class="lbl">Post stats: Analytics → Export. Saved posts, connections and inferred scores catch-up: Settings → Data privacy → Get a copy of your data (the .zip LinkedIn emails you). Drop either here, or paste anything you copied.</div></div>
    <a class="btn sm" href="https://www.linkedin.com/analytics/creator/content/" target="_blank" rel="noopener">${ICON.ext}Open LinkedIn analytics</a></div>
    <div id="statsDrop" style="border:1.5px dashed var(--line);border-radius:14px;padding:22px;text-align:center;cursor:pointer">
     <b>Drop the file here</b> <span class="lbl">or click to choose it (.xlsx, .csv, or LinkedIn's data archive .zip). Files send the moment you drop them, no need to press Send.</span>
@@ -1924,13 +1924,22 @@ function statsDropCard(){
     <button class="btn primary" id="statsSend">Send</button></div>
    ${files.length?`<div style="margin-top:12px"><div class="lbl" style="margin-bottom:4px">Dropped today</div>${files.map(f=>`<div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:3px 0"><span>${esc(f.src||"Drop")}</span>${fileStatus(f)}</div>`).join("")}</div>`:""}</div>`;
 }
+// Files kept from LinkedIn's data archive. Nothing else in the zip leaves your computer.
+const ZIPKEEP=[{re:/saved/i,label:"Saved posts"},{re:/^connections\.csv$/i,label:"Connections",strip:/email/i},
+  {re:/credibility/i,label:"Credibility scores"},{re:/^inferences/i,label:"Topic inferences"}];
+// Remove whole columns (e.g. connections' email addresses) from a CSV before it is sent anywhere.
+function dropCols(text,re){const lines=text.split(/\r?\n/);const hi=lines.findIndex(l=>/first name/i.test(l));if(hi<0)return text;
+  const split=l=>{const o=[];let c="",q=false;for(const ch of l){if(ch==='"')q=!q;if(ch===","&&!q){o.push(c);c=""}else c+=ch}o.push(c);return o};
+  const drop=split(lines[hi]).map((h,i)=>re.test(h)?i:-1).filter(i=>i>=0);if(!drop.length)return text;
+  return lines.map((l,i)=>i<hi||!l?l:split(l).filter((_,j)=>!drop.includes(j)).join(",")).join("\n")}
 async function sheetText(file){
   if(/\.(csv|txt)$/i.test(file.name))return [{part:file.name,text:await file.text()}];
-  if(/\.zip$/i.test(file.name)){ // LinkedIn's official data archive: keep only the saved-items and analytics files
+  if(/\.zip$/i.test(file.name)){ // LinkedIn's official data archive: keep the files we track, never personal contact details
     if(!window.JSZip)await new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js";sc.onload=ok;sc.onerror=()=>no(new Error("Couldn't load the zip reader"));document.head.appendChild(sc)});
     const z=await JSZip.loadAsync(file),out=[];
-    for(const n of Object.keys(z.files))if(/saved|analytic|share/i.test(n)&&/\.csv$/i.test(n))out.push({part:n,text:await z.files[n].async("string")});
-    if(!out.length)throw new Error("No saved items or stats inside that zip. Did you tick Saved items when you requested it?");
+    for(const n of Object.keys(z.files)){if(z.files[n].dir||!/\.csv$/i.test(n))continue;const k=ZIPKEEP.find(x=>x.re.test(n.split("/").pop()));if(!k)continue;
+      let text=await z.files[n].async("string");if(k.strip)text=dropCols(text,k.strip);out.push({part:n,text})}
+    if(!out.length)throw new Error("No saved posts, connections or credibility file in that zip. LinkedIn sends those in the bigger archive (the second email).");
     return out;
   }
   if(!window.XLSX)await new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js";sc.onload=ok;sc.onerror=()=>no(new Error("Couldn't load the file reader"));document.head.appendChild(sc)});
