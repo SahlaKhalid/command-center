@@ -550,6 +550,7 @@ function serKey(v){const s=String(v||"").trim();if(!s)return "";
   const m=s.match(/^S(\d)/i);if(m)return m[1]==="4"?"S1":+m[1]<=3?"S"+m[1]:"";return ""}
 const SER_FULL={S1:"S1 · Brands I love",S2:"S2 · Relatable",S3:"S3 · Monthly shout-outs",PL:"PL · Personal",Old:"Retired series"};
 const serName=v=>SER_FULL[serKey(v)]||String(v||"");
+const secLabel=s=>{const k=serKey(s);return k&&k!=="Old"?SER_FULL[k]:String(s||"")}; // "S1 · Brands I love" style everywhere a section name is shown
 const DATA={
   dataAsOf:TODAY, postingGoalPerWeek:2, posts:[], followers:[],
   insights:{writtenOn:"",working:[],notWorking:[]},
@@ -748,7 +749,7 @@ async function loadAll(){
   (v[TABS.indexOf("Series & Themes")]?rowsToObjs(v[TABS.indexOf("Series & Themes")]):[]).filter(r=>String(r["Theme"]).trim()&&serKey(r["Series"])!=="PL"&&!/^dropped/i.test(String(r["Status"]||"").trim())).forEach(r=>plan.push({key:"st"+r._row,kind:"theme",tab:"Series & Themes",row:r._row,
     id:"",series:String(r["Series"]||""),theme:"",title:unlabel(r["Theme"]),format:String(r["Format"]||""),stage:String(r["Status"]||""),link:"",date:"",posted:"",
     summary:String(r["Why this theme"]||""),call:planCall(r["Your call"]),note:String(r["Your note (optional)"]||""),reply:String(r["Claude's reply"]||"")}));
-  DATA.plan=plan;
+  DATA.plan=plan.filter(i=>serKey(i.series)!=="Old"); // retired series (old S2 Frameworks) stay in the sheet but are hidden here
   // hand over to the page state
   ST.saved=DATA.saved;ST.bank=DATA.bank;ST.pipeline=DATA.pipeline;
   ST.read=[];DATA.substack.forEach(w=>w.posts.forEach(p=>{if(p.read)ST.read.push(p.id)}));
@@ -797,8 +798,11 @@ function freshState(){return {
 }}
 let ST=freshState();
 try{const s=JSON.parse(localStorage.getItem(KEY)||"{}");UI_KEYS.forEach(k=>{if(s[k]!==undefined)ST[k]=s[k]})}catch(e){}
-try{if(!localStorage.getItem("scc-series-2026-12")){ST.bankSections=SECTIONS_DEFAULT.slice();localStorage.setItem("scc-series-2026-12","1");localStorage.setItem("scc-personal-added","1")}}catch(e){}
 function save(){try{const o={};UI_KEYS.forEach(k=>o[k]=ST[k]);localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+// Every load: swap old series names this browser remembered (S1 Playbook, S2 Frameworks, S3 Lab, S4 Observatory, Personal) for the current ones; keep any section you added yourself.
+(function(){const cur=Array.isArray(ST.bankSections)?ST.bankSections:[];const own=cur.filter(s=>!serKey(s));
+  ST.bankSections=[...SECTIONS_DEFAULT,...own.filter(s=>!SECTIONS_DEFAULT.includes(s))];save();
+  try{localStorage.setItem("scc-series-2026-12","1");localStorage.setItem("scc-personal-added","1")}catch(e){}})();
 function setPalette(p){ST.palette=p==="matcha"?"matcha":"postcard";document.documentElement.dataset.palette=ST.palette;save()}
 document.documentElement.dataset.palette=ST.palette==="matcha"?"matcha":"postcard";
 
@@ -1222,7 +1226,7 @@ PAGES.substack.bind=()=>{
 };
 
 /* ----- Content bank ----- */
-const mineIdea=b=>/^from (dashboard|chat|instagram|link)/i.test(b.type)&&!/^(archived|used)/i.test(b.status)&&!b.used&&!/^(not sure|del)/i.test(b.call);
+const mineIdea=b=>serKey(b.sec)!=="Old"&&/^from (dashboard|chat|instagram|link)/i.test(b.type)&&!/^(archived|used)/i.test(b.status)&&!b.used&&!/^(not sure|del)/i.test(b.call);
 const srcOf=b=>{const u=String(b.link||""),f=String(b.from||"");return /trending/i.test(f)?"Trending":/instagram\.com/i.test(u)||/instagram/i.test(b.type)?"Instagram":/saved post|linkedin post sahla saved/i.test(f)||/linkedin\.com|lnkd\.in/i.test(u)?"Saved post":/substack/i.test(f+u)?"Substack":/tiktok\.com/i.test(u)?"TikTok":/youtu/i.test(u)?"YouTube":/chat|sahla's idea|sahla's screenshot|sent by sahla|sahla saw/i.test(f+" "+b.type)?"Shared in chat":u?domain(u):"Your idea"};
 let INSPO_FIL="all";
 function inspoCard(b){const c=SER_C[serKey(b.sec)]||"var(--muted)";
@@ -1575,7 +1579,7 @@ function laterCard(){
 PAGES.settings=()=>{
   const g=rotation(),dn=["Mon","Tue","Wed","Thu","Fri"],td=TODAY.getDay()-1;
   const listBlock=(title,arr,key,ph)=>`<div class="card"><div class="card-h"><h3 class="h2">${title}</h3><span class="count">${arr.length}</span></div>
-   ${arr.map(x=>`<div class="set-row"><span class="grow">${esc(x)}</span><button class="btn sm" data-rm="${key}" data-v="${esc(x)}">${ICON.trash}Remove</button></div>`).join("")}
+   ${arr.map(x=>`<div class="set-row"><span class="grow">${esc(key==="bankSections"?secLabel(x):x)}</span><button class="btn sm" data-rm="${key}" data-v="${esc(x)}">${ICON.trash}Remove</button></div>`).join("")}
    <div style="display:flex;gap:8px;margin-top:12px"><input class="input" data-addv="${key}" placeholder="${ph}"><button class="btn primary" data-add="${key}">${ICON.plus}Add</button></div></div>`;
   return `<div class="head"><div><h1 class="h1">Settings</h1><p class="sub">Folders, writers, creators, people and the weekly Claude prompt. Removing anything always asks first.</p></div></div>
   <div class="grid g2">
@@ -1604,7 +1608,7 @@ PAGES.settings.bind=()=>{
   $("#copyP").onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(WEEKLY_PROMPT):Promise.reject()).then(()=>toast("Prompt copied"),()=>toast("Select the text and copy it"))};
   $("#palSel").onchange=e=>{setPalette(e.target.value);toast("Palette switched")};
   document.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{const k=b.dataset.rm,v=b.dataset.v;
-    confirmModal(`Remove "${v}"?`,k==="folders"?"Posts in this folder move back to Not sorted.":k==="bankSections"?"Ideas in this section will need a new section.":k==="creators"?"Their posts stop being collected from the next refresh.":"You'll stop seeing their posts.",()=>{
+    confirmModal(`Remove "${k==="bankSections"?secLabel(v):v}"?`,k==="folders"?"Posts in this folder move back to Not sorted.":k==="bankSections"?"Ideas in this section will need a new section.":k==="creators"?"Their posts stop being collected from the next refresh.":"You'll stop seeing their posts.",()=>{
       ST[k]=ST[k].filter(x=>x!==v);save();route();
       if(k==="folders"){const ch=ST.saved.filter(s=>s.cat===v);ch.forEach(s=>s.cat="");route();const fr=DATA.folderRows[v];
         write(setMany(ch.map(s=>[`'Saved posts'!G${s._row}`,""]).concat(fr?[[`'Folders'!B${fr}`,"Removed"]]:[])),ch.length?"Removed. Its posts are back in Not sorted.":"Removed")}
@@ -1967,7 +1971,7 @@ function promptModal(title,label,val,done){
 function ideaModal(b,fromLabel){
   const isNew=!b.id;let sec=b.sec||ST.bankSections[0];
   openModal(`<h3>${isNew?(fromLabel?"Send to Content Inspo":"New idea"):"Edit idea"}</h3>${fromLabel?`<p class="sub">From ${esc(fromLabel)}</p>`:""}
-   <div class="f"><label>Which section?</label><div class="opts" id="secOpts">${ST.bankSections.map(s=>`<button class="opt ${s===sec?"on":""}" data-s="${esc(s)}">${esc(s)}</button>`).join("")}</div></div>
+   <div class="f"><label>Which section?</label><div class="opts" id="secOpts">${ST.bankSections.map(s=>`<button class="opt ${s===sec?"on":""}" data-s="${esc(s)}">${esc(secLabel(s))}</button>`).join("")}</div></div>
    <div class="f"><label>Idea</label><textarea class="input" id="iIdea" rows="3">${esc(b.idea||"")}</textarea></div>
    <div class="f"><label>Link to what you were reading</label><input class="input" id="iLink" value="${esc(b.link||"")}"></div>
    <div class="f"><label>Note</label><textarea class="input" id="iNote" rows="2">${esc(b.note||"")}</textarea></div>
@@ -1993,7 +1997,7 @@ function bindSend(){
   });
 }
 function itemModal(p){
-  openModal(`<h3 style="font-size:20px">${esc(p.title)}</h3><p class="sub">${esc(p.id)} · ${esc(p.series)}</p>
+  openModal(`<h3 style="font-size:20px">${esc(p.title)}</h3><p class="sub">${esc(p.id)} · ${esc(serName(p.series))}</p>
    <div class="f"><label>Stage</label><div class="opts" id="stOpts">${DATA.stages.map(s=>`<button class="opt ${s===p.stage?"on":""}" data-s="${s}">${s}</button>`).join("")}</div></div>
    <div class="f"><label>Planned post date</label><input type="date" class="input" id="pDue" value="${esc(p.due)}"></div>
    <div class="acts"><button class="btn" id="mNo">Cancel</button><button class="btn primary" id="mYes">Save</button></div>`,
