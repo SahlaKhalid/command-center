@@ -1902,7 +1902,12 @@ function bindPosted(){
   };
 }
 function statsDropCard(){
-  const b=DATA.statsBox||[],waiting=b.filter(x=>!/added|done/i.test(x.status)),last=b.find(x=>/added|done/i.test(x.status));
+  // A dropped file becomes several inbox rows (one per part). Claude marks each part Added, Couldn't read or On hold and fills Processed on.
+  // So a row counts as read once it has a Processed on date or any status other than New; a file is "waiting" only while a part is still New.
+  const b=DATA.statsBox||[],isRead=x=>!!x.done||(x.status&&!/^new$/i.test(x.status)),waiting=b.filter((x,i,a)=>!isRead(x)&&a.findIndex(y=>!isRead(y)&&y.src===x.src&&isoD(y.when)===isoD(x.when))===i),last=b.find(isRead);
+  // Recent drops: only files dropped today (one line per file), so the list never piles up.
+  const files=[];b.filter(x=>sameD(x.when,TODAY)).forEach(x=>{let f=files.find(y=>y.src===x.src);if(!f)files.push(f={src:x.src,when:x.when,parts:[]});f.parts.push(x)});
+  const fileStatus=f=>f.parts.some(x=>!isRead(x))?`<span class="lbl">✓ Received, waiting for Claude</span>`:f.parts.some(x=>/added|done/i.test(x.status))?`<span class="okpill">✓ Added to dashboard</span>`:`<span class="lbl">✓ Read by Claude (nothing to add)</span>`;
   return `<div class="card mt"><div class="card-h"><div><h3 class="h2">Drop your LinkedIn files</h3><div class="lbl">Post stats: Analytics → Export. Saved posts catch-up: Settings → Data privacy → Get a copy of your data (the .zip LinkedIn emails you). Drop either here, or paste anything you copied.</div></div>
    <a class="btn sm" href="https://www.linkedin.com/analytics/creator/content/" target="_blank" rel="noopener">${ICON.ext}Open LinkedIn analytics</a></div>
    <div id="statsDrop" style="border:1.5px dashed var(--line);border-radius:14px;padding:22px;text-align:center;cursor:pointer">
@@ -1913,7 +1918,7 @@ function statsDropCard(){
    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px;flex-wrap:wrap">
     <span class="lbl">${waiting.length?`${waiting.length} drop${waiting.length===1?"":"s"} waiting. Claude adds ${waiting.length===1?"it":"them"} to your dashboard on Monday morning (or say "add my dropped files" in a Claude chat for sooner).`:last?`Last added to your dashboard ${fd(last.done||last.when)}.`:"Nothing dropped yet."}</span>
     <button class="btn primary" id="statsSend">Send</button></div>
-   ${b.length?`<div style="margin-top:12px"><div class="lbl" style="margin-bottom:4px">Recent drops</div>${b.filter((x,i,a)=>a.findIndex(y=>y.src===x.src&&isoD(y.when)===isoD(x.when))===i).slice(0,4).map(x=>`<div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:3px 0"><span>${esc(x.src||"Drop")} · ${fd(x.when)}</span>${/added|done/i.test(x.status)?`<span class="okpill">✓ Added to dashboard</span>`:`<span class="lbl">✓ Received, waiting for Claude</span>`}</div>`).join("")}</div>`:""}</div>`;
+   ${files.length?`<div style="margin-top:12px"><div class="lbl" style="margin-bottom:4px">Dropped today</div>${files.map(f=>`<div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:3px 0"><span>${esc(f.src||"Drop")}</span>${fileStatus(f)}</div>`).join("")}</div>`:""}</div>`;
 }
 async function sheetText(file){
   if(/\.(csv|txt)$/i.test(file.name))return [{part:file.name,text:await file.text()}];
