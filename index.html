@@ -176,6 +176,7 @@ select.sel{border:1px solid var(--line);background:var(--card);border-radius:999
 .pc:hover{transform:translateY(-2px)}
 .pc .img{height:150px;position:relative}
 .pc .img img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.pc .img{position:relative}.pc:hover .addpic{opacity:1}
 .pc .grip{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:999px;background:rgba(255,252,246,.92);color:#2A2A24;display:grid;place-items:center;cursor:grab;opacity:0;transition:opacity .15s;box-shadow:0 1px 3px rgba(0,0,0,.12)}.pc:hover .grip{opacity:1}.pc .grip .i{width:16px;height:16px}.pc.dragging{opacity:.35}.pgrid.sorting .pc{transition:transform .15s}
 .pc .cat{position:absolute;top:10px;left:10px;font-size:11px;font-weight:600;background:rgba(255,252,246,.9);color:#2A2A24;border-radius:999px;padding:3px 9px}
 .pc .bd{padding:14px 16px;display:flex;flex-direction:column;gap:10px;flex:1}
@@ -1184,7 +1185,7 @@ function soCard(s){
 function savedCard(s){if(isShout(s.cat))return soCard(s);
   const opts=`<option value="">Not sorted</option>`+ST.folders.map(f=>`<option ${s.cat===f?"selected":""}>${esc(f)}</option>`).join("");
   return `<div class="pc" data-id="${s.id}">
-   <div class="img">${s.img?`<img referrerpolicy="no-referrer" src="${esc(s.img)}" alt="" onerror="this.outerHTML=ph(${+s.id.replace(/\D/g,"")||0},'')">`:ph(+s.id.replace(/\D/g,""),"")}${s.cat?`<span class="cat">${esc(s.cat)}</span>`:""}<span class="grip" data-grip="${s.id}" title="Drag to move this card">${ICON.grip}</span></div>
+   <div class="img">${s.img?`<img referrerpolicy="no-referrer" src="${esc(s.img)}" alt="" onerror="this.outerHTML=ph(${+s.id.replace(/\D/g,"")||0},'')">`:ph(+s.id.replace(/\D/g,""),"")}${s.cat?`<span class="cat">${esc(s.cat)}</span>`:""}<span class="grip" data-grip="${s.id}" title="Drag to move this card">${ICON.grip}</span><button class="addpic" data-spic="${s.id}">${ICON.plus}${s.img?"Change picture":"Add picture"}</button></div>
    <div class="bd">
     <div class="who"><div class="av">${initials(s.author)}</div><div><b>${esc(s.author)}</b><small>${s.postedOn?"Posted "+fd(s.postedOn):"Saved "+fd(parse(s.savedOn))}</small></div>
      <a href="${esc(s.url)}" target="_blank" rel="noopener" title="Open on LinkedIn" style="margin-left:auto;color:var(--muted)">${ICON.ext}</a></div>
@@ -1295,6 +1296,8 @@ PAGES.saved.bind=()=>{
     write(setMany([[`'Saved posts'!J${s._row}`,"Removed"]]),"Opened on LinkedIn: click Unsave there. Hidden here (undo: clear Status in the sheet).")});
   const sy=$("#syncSaved");if(sy)sy.onclick=()=>refreshData(sy);
   bindSavedDrag();
+  document.querySelectorAll("[data-spic]").forEach(b=>b.onclick=e=>{e.stopPropagation();const s=ST.saved.find(x=>x.id===b.dataset.spic);
+    picModal(s,url=>{s.img=url;DATA.saved=ST.saved;route();write(setMany([[`'Saved posts'!F${s._row}`,url]]),"Picture saved")})});
   bindSend();
 };
 
@@ -1390,7 +1393,7 @@ function loadOCR(){if(OCR_LIB)return OCR_LIB;OCR_LIB=new Promise((ok,no)=>{if(wi
 function captionFrom(text){const L=String(text).split(/\n+/).map(x=>x.trim()).filter(x=>x.length>2);
   let k=L.findIndex(x=>/\b(likes?|liked by|views?)\b/i.test(x));const body=(k>=0?L.slice(k+1):L).filter(x=>!/^(view all|add a comment|\d+\s*(comments?|[hdwm])\b|see translation|more$)/i.test(x));
   return body.join(" ").replace(/\s+/g," ").replace(/\.\.\.\s*more$/i,"…").slice(0,300).trim()}
-function picModal(b){if(!b)return;let full=null,small="",crop=null;
+function picModal(b,onSave){if(!b)return;let full=null,small="",crop=null;
   openModal(`<h3>${b.img?"Change picture":"Add picture"}</h3><p class="sub">Paste, drop or choose a screenshot. Drag over the picture part to crop it (optional).</p>
    <div id="pShot" tabindex="0" class="shotzone"><div id="pPrev" class="shotprev" ${b.img?`style="background-image:url(${esc(b.img)})"`:""}></div><div class="lbl" id="pLbl"><b style="color:var(--ink)">Paste, drop or <span id="pPick" style="text-decoration:underline;cursor:pointer">choose</span> a screenshot</b></div><input type="file" id="pFile" accept="image/*" hidden></div>
    <div id="pCropWrap" style="display:none;margin-top:8px"><canvas id="pCrop" style="max-width:100%;max-height:340px;border-radius:10px;cursor:crosshair;display:block"></canvas></div>
@@ -1405,6 +1408,7 @@ function picModal(b){if(!b)return;let full=null,small="",crop=null;
    window.onmouseup=cv.ontouchend=async()=>{if(!st)return;st=null;if(!crop||crop.w<20||crop.h<20){crop=null;draw();return}const c=document.createElement("canvas");c.width=crop.w;c.height=crop.h;c.getContext("2d").drawImage(full,crop.x,crop.y,crop.w,crop.h,0,0,crop.w,crop.h);small=await shrinkShot(await new Promise(ok=>c.toBlob(ok,"image/png")));$("#pPrev").style.backgroundImage=`url(${small})`};
    $("#mNo").onclick=()=>{document.removeEventListener("paste",onP);closeModal()};
    $("#mYes").onclick=()=>{if(!small)return toast("Add a screenshot first");document.removeEventListener("paste",onP);b.img=small;closeModal();route();
+     if(onSave)return onSave(small);
      const c=plCell("Idea Bank","Picture",b._row);if(!c)return toast('Add a "Picture" column to the Idea Bank tab first');write(setMany([[c,small]]),"Picture saved")};
   });
 }
